@@ -1,4 +1,4 @@
-# A² Budget — Contrats (V1, revenus V3.1, solde et euros entiers V4, saisie au pavé V4.1)
+# A² Home — Contrats (V1, revenus V3.1, solde et euros entiers V4, saisie au pavé V4.1)
 
 Ce document est la référence des agents. En cas de divergence avec le code,
 **ce document fait foi** ; toute modification de contrat est coordonnée avec le
@@ -308,7 +308,7 @@ Sémantique :
 
 - `apps/web/src/state/storage.ts` : `StorageAdapter`
   (`load(): Promise<LoadResult>`, `save(state): Promise<void>`,
-  `clear(): Promise<void>`) + `LocalStorageAdapter`. Clé : `a2-budget:state:v1`.
+  `clear(): Promise<void>`) + `LocalStorageAdapter`. Clé : `a2home:state:v1`.
   Jamais `localStorage.clear()` (seule la clé de l'app est touchée).
   Écritures sérialisées. `save` rejette en cas d'échec.
   - `LoadResult` : `{ status: 'absent' }` | `{ status: 'ok'; state }` |
@@ -316,13 +316,13 @@ Sémantique :
     illisible est **préservé** dans la clé (jamais remplacé automatiquement).
   - **Copie de sécurité d'avant V3.1** : au chargement de données dont un mois
     n'a pas encore de compléments (`bonusACents`/`bonusBCents`), le contenu
-    brut est copié une seule fois dans `a2-budget:backup-pre-v31` (jamais
+    brut est copié une seule fois dans `a2home:backup-pre-v31` (jamais
     effacé automatiquement), avant la première réécriture au nouveau format.
     Un build antérieur à V3.1 (retour en arrière du déploiement, onglet resté
     ouvert) ignore les compléments et les perdrait en réécrivant l'état.
     Restauration : exporter une sauvegarde JSON depuis un build V3.1 avant
     tout retour en arrière, ou recopier la valeur de la clé de sécurité dans
-    `a2-budget:state:v1`.
+    `a2home:state:v1`.
 - `apps/web/src/state/store.tsx` : `AppProvider` + `useApp()`. Charge avant de
   sauvegarder (garde-fou StrictMode). Sauvegarde à chaque modification valide.
   `saveStatus: 'idle' | 'saving' | 'saved' | 'error'`.
@@ -352,8 +352,8 @@ Sémantique :
     `recovery: { kind: 'none' } | { kind: 'unreadable'; message } | { kind:
     'storage-unavailable'; message }`.
 - `apps/web/src/state/exportImport.ts` : export enveloppe
-  `{ app: 'a2-budget', schemaVersion, exportedAt, state }`, nom de fichier
-  `a2-budget-AAAA-MM-JJ.json` ; import validé via `validatePersistedState`.
+  `{ app: 'a2home', schemaVersion, exportedAt, state }`, nom de fichier
+  `a2home-AAAA-MM-JJ.json` ; import validé via `validatePersistedState`.
 - **Les composants (agent UI) n'appellent jamais `localStorage`** : tout passe
   par `useApp()`.
 
@@ -397,7 +397,7 @@ Sémantique :
   image n'est référencée qu'une fois rencontrée / débloquée.
 - **Calendrier** : un seul « + » ; tâches via `taskOccurrencesBetween`
   (cochables le jour même ou ponctuelles, `toggleHomeTask`) ; préférence
-  locale `a2-budget:calendar:v1` (`{ showTasks }`).
+  locale `a2home:calendar:v1` (`{ showTasks }`).
 - **Débordement horizontal** : `.app-main { overflow-x: clip }` (coquille)
   et `.screen-sheet.courses { overflow-x: clip }` : aucune animation ne doit
   élargir la page (sinon le bandeau peint « zoome »).
@@ -452,7 +452,7 @@ demandent les nouvelles dépendances au lead.
 
 ```
 pnpm install --frozen-lockfile   # installation propre
-pnpm dev                         # serveur dev (host 0.0.0.0, port 5173, base /a2budget/)
+pnpm dev                         # serveur dev (host 0.0.0.0, port 5173, base /a2home/)
 pnpm typecheck                   # tsc --noEmit sur core et web
 pnpm test                        # vitest (packages/core)
 pnpm build                       # tsc + vite build (apps/web)

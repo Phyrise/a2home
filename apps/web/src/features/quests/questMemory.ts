@@ -6,7 +6,7 @@
  * l'appareil où il a aidé (bocal partagé : son téléphone et son ordinateur
  * ne la comptent pas deux fois).
  */
-const KEY = 'a2-budget:quests:v1';
+const KEY = 'a2home:quests:v1';
 const KEEP = 60;
 
 interface Memory {

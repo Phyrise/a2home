@@ -96,7 +96,7 @@ test('mode développeur : rejouer les fêtes sans attendre la date, sans rien é
   await expect(page.locator('.preview-banner')).toHaveCount(0);
 
   expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBe(before);
-  expect(await page.evaluate(() => localStorage.getItem('a2-budget:fetes:v1'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('a2home:fetes:v1'))).toBeNull();
   expect(errors, `erreurs page : ${errors.join(' | ')}`).toHaveLength(0);
 });
 

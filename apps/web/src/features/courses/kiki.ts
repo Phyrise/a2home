@@ -3,8 +3,8 @@
  * salut du jour, mouvement réduit et petits sons.
  *
  * - Le salut de Kiki n'est montré qu'à la première ouverture du jour :
- *   mémorisé sous une clé dédiée `a2-budget:courses:v1` (comme les petits
- *   sons, `a2-budget:ui:v1` appartenant à la coquille), lecture et écriture
+ *   mémorisé sous une clé dédiée `a2home:courses:v1` (comme les petits
+ *   sons, `a2home:ui:v1` appartenant à la coquille), lecture et écriture
  *   protégées. Jamais `localStorage.clear()`.
  * - Sons : un geste, un son. Le coup de balai (`broom`, qui finit par un
  *   petit tintement d'osier quand l'article tombe dans le panier) et la
@@ -49,7 +49,7 @@ export function doneCount(items: readonly GroceryItem[]): number {
   return items.reduce((n, item) => n + (item.done ? 1 : 0), 0);
 }
 
-const KEY = 'a2-budget:courses:v1';
+const KEY = 'a2home:courses:v1';
 
 interface CoursesPrefs {
   /** Jour (AAAA-MM-JJ) du dernier salut de Kiki. */

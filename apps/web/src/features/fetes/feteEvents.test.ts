@@ -26,13 +26,13 @@ describe('fêtes — une fois par jour (préférence locale)', () => {
   });
 
   it('une ancienne marque du train (retiré) est ignorée', () => {
-    storage.data.set('a2-budget:fetes:v1', JSON.stringify({ trainSeen: '2026-12' }));
+    storage.data.set('a2home:fetes:v1', JSON.stringify({ trainSeen: '2026-12' }));
     claimPartyDay('2026-12-27');
-    expect(JSON.parse(storage.data.get('a2-budget:fetes:v1')!)).toEqual({ partySeen: '2026-12-27' });
+    expect(JSON.parse(storage.data.get('a2home:fetes:v1')!)).toEqual({ partySeen: '2026-12-27' });
   });
 
   it('stockage bloqué ou illisible : pas d’exception', () => {
-    storage.data.set('a2-budget:fetes:v1', '{oops');
+    storage.data.set('a2home:fetes:v1', '{oops');
     expect(claimPartyDay('2026-10-01')).toBe(true);
     vi.stubGlobal('window', {
       localStorage: {

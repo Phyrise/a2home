@@ -1,8 +1,8 @@
 /**
  * Magasin du jeu des Noiraudes : bocal de kompeitō et compteur, derrière
  * une interface (`PlayBackend`) qu'on branchera plus tard sur l'état partagé
- * synchronisé. Aujourd'hui : stockage LOCAL, clé dédiée `a2-budget:play:v1`
- * (jamais dans l'AppState ; `a2-budget:ui:v1` appartient à la coquille),
+ * synchronisé. Aujourd'hui : stockage LOCAL, clé dédiée `a2home:play:v1`
+ * (jamais dans l'AppState ; `a2home:ui:v1` appartient à la coquille),
  * lecture et écriture protégées (sans stockage : l'état vaut pour la session).
  *
  * L'interface : lire (`getPlay`, `usePlay`) et faire un geste (`playGive`,
@@ -30,9 +30,9 @@ export interface PlayBackend {
   subscribe?(onState: (state: PlayState) => void): () => void;
 }
 
-const KEY = 'a2-budget:play:v1';
+const KEY = 'a2home:play:v1';
 /** Ancien compteur (V4.2) : repris une fois si la nouvelle clé est absente. */
-const LEGACY_KEY = 'a2-budget:susuwatari:v1';
+const LEGACY_KEY = 'a2home:susuwatari:v1';
 
 function readJson(key: string): unknown {
   try {

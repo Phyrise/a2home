@@ -42,7 +42,7 @@ createRoot(document.getElementById('root')!).render(
 `,
 );
 
-const KEY = 'a2-budget:state:v1';
+const KEY = 'a2home:state:v1';
 
 /** Chemins où deux valeurs JSON diffèrent (ordre des clés ignoré). */
 function diffPaths(a, b, path = '$') {
@@ -52,7 +52,7 @@ function diffPaths(a, b, path = '$') {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   return [...keys].flatMap((k) => diffPaths(a[k], b[k], `${path}.${k}`));
 }
-const url = `http://localhost:${port}/a2budget/qa/domaine/harness.html`;
+const url = `http://localhost:${port}/a2home/qa/domaine/harness.html`;
 const failures = [];
 const check = (name, ok, detail) => {
   console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}${ok ? '' : ` — ${JSON.stringify(detail)}`}`);

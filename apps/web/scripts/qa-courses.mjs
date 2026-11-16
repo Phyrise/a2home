@@ -20,11 +20,11 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreEntry = resolve(webRoot, '../../packages/core/src/index.ts');
 const outDir = join(webRoot, 'qa', 'courses');
 mkdirSync(outDir, { recursive: true });
-const APP = `http://127.0.0.1:${port}/a2budget/`;
+const APP = `http://127.0.0.1:${port}/a2home/`;
 
 /** Construit l'état dans la page (fonction autonome). */
 async function seed({ entry, withItems }) {
-  const core = await import(/* @vite-ignore */ `/a2budget/@fs${entry}`);
+  const core = await import(/* @vite-ignore */ `/a2home/@fs${entry}`);
   const now = new Date();
   const ago = (days, h = 18) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - days, h, 10);
   let s = core.emptyAppState();
@@ -69,9 +69,9 @@ async function seed({ entry, withItems }) {
   s = { ...s, groceries: g };
   const v = core.validateAppState(JSON.parse(JSON.stringify(s)));
   if (!v.ok) return { ok: false, reason: v.reason };
-  localStorage.setItem('a2-budget:state:v1', JSON.stringify(s));
-  localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ module: 'courses', forestMotion: 'full', guardianSeen: true, offlineAnnounced: true }));
-  localStorage.removeItem('a2-budget:courses:v1');
+  localStorage.setItem('a2home:state:v1', JSON.stringify(s));
+  localStorage.setItem('a2home:ui:v1', JSON.stringify({ module: 'courses', forestMotion: 'full', guardianSeen: true, offlineAnnounced: true }));
+  localStorage.removeItem('a2home:courses:v1');
   return { ok: true, items: g.items.length, history: g.history.length };
 }
 

@@ -10,7 +10,7 @@ import { openDev, openDevSection } from './devPanel';
  *   bandeaux Budget / Courses pointent vers les variantes d'hiver ; en été,
  *   la base seule ;
  * - hors ligne après une visite, la peinture de saison courante est servie
- *   par le cache d'exécution « a2-budget-seasons ».
+ *   par le cache d'exécution « a2home-seasons ».
  */
 
 test.use({ viewport: PHONE });
@@ -61,7 +61,7 @@ test('précache : aucune peinture de saison', async ({ page }) => {
   await expect
     .poll(
       async () => {
-        const n = (await cacheUrls(page, 'a2-budget-precache')).length;
+        const n = (await cacheUrls(page, 'a2home-precache')).length;
         const stable = n > 50 && n === last;
         last = n;
         return stable;
@@ -69,7 +69,7 @@ test('précache : aucune peinture de saison', async ({ page }) => {
       { timeout: 45_000, intervals: [500] },
     )
     .toBe(true);
-  const urls = await cacheUrls(page, 'a2-budget-precache');
+  const urls = await cacheUrls(page, 'a2home-precache');
   expect(urls.some((u) => /\/assets\/stage-1-[\w-]+\.webp$/.test(u))).toBe(true);
   expect(urls.filter((u) => /\/assets\/season-/.test(u))).toEqual([]);
 });
@@ -172,7 +172,7 @@ test('hors ligne après visite : la peinture de saison courante vient du cache',
   await expect
     .poll(
       async () => {
-        const urls = await cacheUrls(page, 'a2-budget-seasons');
+        const urls = await cacheUrls(page, 'a2home-seasons');
         return ['season-winter-stage-1-', 'season-winter-stage-2-', 'season-budget-winter-landscape-', 'season-winter-lut-night-'].every((k) =>
           urls.some((u) => u.includes(k)),
         );
@@ -181,7 +181,7 @@ test('hors ligne après visite : la peinture de saison courante vient du cache',
     )
     .toBe(true);
   // Rien d'une autre saison (le préchargement suit la date de la page).
-  expect((await cacheUrls(page, 'a2-budget-seasons')).filter((u) => /season-(?:\w+-)?(?:spring|autumn)-/.test(u))).toEqual([]);
+  expect((await cacheUrls(page, 'a2home-seasons')).filter((u) => /season-(?:\w+-)?(?:spring|autumn)-/.test(u))).toEqual([]);
 
   await context.setOffline(true);
   const fromWorker: string[] = [];
@@ -197,7 +197,7 @@ test('hors ligne après visite : la peinture de saison courante vient du cache',
   await expect.poll(() => fromWorker.some((u) => u.includes('season-budget-winter-landscape-'))).toBe(true);
   // La peinture d'hiver du stade actuel aussi (moteur ou image fixe de la forêt).
   const stage = await page.evaluate(async () => {
-    const name = (await caches.keys()).find((n) => n.startsWith('a2-budget-seasons')) as string;
+    const name = (await caches.keys()).find((n) => n.startsWith('a2home-seasons')) as string;
     const req = (await (await caches.open(name)).keys()).find((r) => r.url.includes('season-winter-stage-1-'));
     const res = req ? await fetch(req.url) : null;
     return res ? { ok: res.ok, type: res.headers.get('content-type') } : null;

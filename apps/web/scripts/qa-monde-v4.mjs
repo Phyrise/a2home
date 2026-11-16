@@ -24,7 +24,7 @@ const webRoot = resolve(here, '..');
 const out = join(webRoot, 'qa', 'monde-v4');
 mkdirSync(out, { recursive: true });
 const ORIGIN = process.env.QA_ORIGIN ?? 'http://127.0.0.1:5183';
-const BASE = `${ORIGIN}/a2budget/`;
+const BASE = `${ORIGIN}/a2home/`;
 const LAB = `${BASE}world-lab.html?ui=0&lights=0&season=summer`;
 const filter = process.argv[2] ?? '';
 const VIEW = { width: 390, height: 844 };
@@ -47,8 +47,8 @@ async function appPage(state, clock = false) {
   await ctx.addInitScript(([s]) => {
     if (sessionStorage.getItem('qa-init')) return;
     sessionStorage.setItem('qa-init', '1');
-    localStorage.setItem('a2-budget:state:v1', s);
-    localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ module: 'maison', forestMotion: 'full', guardianSeen: true, offlineAnnounced: true }));
+    localStorage.setItem('a2home:state:v1', s);
+    localStorage.setItem('a2home:ui:v1', JSON.stringify({ module: 'maison', forestMotion: 'full', guardianSeen: true, offlineAnnounced: true }));
   }, [state]);
   const page = await ctx.newPage();
   // Horloge pilotée (rAF, performance.now) : captures au bon moment du vol.

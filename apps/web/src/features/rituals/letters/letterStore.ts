@@ -60,7 +60,7 @@ export function useLetters(): LetterView {
 }
 
 /** Marque locale (cet appareil), en attendant ou à défaut de la fiche partagée. */
-const SEEN_KEY = 'a2-budget:circle-seen:v1';
+const SEEN_KEY = 'a2home:circle-seen:v1';
 
 export function readLocalSeen(role: 'a' | 'b'): string | null {
   try {

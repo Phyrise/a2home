@@ -38,7 +38,7 @@ function options(args) {
 }
 
 async function serve(o) {
-  const url = `http://127.0.0.1:${o.port}/a2budget/`;
+  const url = `http://127.0.0.1:${o.port}/a2home/`;
   const up = () => fetch(url).then((r) => r.ok, () => false);
   if (await up()) return { url, stop() {} };
   const child = spawn('npx', ['vite', 'preview', '--outDir', o.dist, '--port', String(o.port), '--strictPort'], { cwd: webRoot, stdio: 'ignore' });
@@ -151,10 +151,10 @@ export async function runtime(args) {
   await context.addInitScript({ content: readFileSync(join(webRoot, 'scripts/perf-instrument.js'), 'utf8') });
   await context.addInitScript(
     ([s]) => {
-      if (localStorage.getItem('a2-budget:account:v1') !== null) return;
-      localStorage.setItem('a2-budget:account:v1', JSON.stringify({ entry: 'guest' }));
-      localStorage.setItem('a2-budget:state:v1', s);
-      localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ module: 'maison', forestMotion: 'full', guardianSeen: true, offlineAnnounced: true, lanternIntroSeen: true }));
+      if (localStorage.getItem('a2home:account:v1') !== null) return;
+      localStorage.setItem('a2home:account:v1', JSON.stringify({ entry: 'guest' }));
+      localStorage.setItem('a2home:state:v1', s);
+      localStorage.setItem('a2home:ui:v1', JSON.stringify({ module: 'maison', forestMotion: 'full', guardianSeen: true, offlineAnnounced: true, lanternIntroSeen: true }));
     },
     [JSON.stringify(state)],
   );
@@ -273,8 +273,8 @@ export async function runtime(args) {
     }
   };
   const motion = (m) => page.evaluate((v) => {
-    const ui = JSON.parse(localStorage.getItem('a2-budget:ui:v1') ?? '{}');
-    localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ ...ui, forestMotion: v, module: 'maison' }));
+    const ui = JSON.parse(localStorage.getItem('a2home:ui:v1') ?? '{}');
+    localStorage.setItem('a2home:ui:v1', JSON.stringify({ ...ui, forestMotion: v, module: 'maison' }));
   }, m);
   if (want('still')) await variant('« Immobile »', () => motion('still'));
   if (want('anims')) {

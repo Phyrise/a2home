@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."   # apps/web
 
-OUT="${A2_PWA_DIR:-/tmp/a2budget/pwa}"
+OUT="${A2_PWA_DIR:-/tmp/a2home/pwa}"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 

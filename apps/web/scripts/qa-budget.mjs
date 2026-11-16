@@ -19,7 +19,7 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreEntry = resolve(webRoot, '../../packages/core/src/index.ts');
 const outDir = join(webRoot, 'qa', 'budget');
 mkdirSync(outDir, { recursive: true });
-const APP = `http://localhost:${port}/a2budget/`;
+const APP = `http://localhost:${port}/a2home/`;
 
 const failures = [];
 const check = (name, ok, detail = '') => {
@@ -33,7 +33,7 @@ async function seed(page, { a, b, bonusB = 0, expenses = null }) {
   await page.goto(`${APP}?module=budget`);
   const r = await page.evaluate(
     async ({ entry, a, b, bonusB, expenses }) => {
-      const core = await import(/* @vite-ignore */ `/a2budget/@fs${entry}`);
+      const core = await import(/* @vite-ignore */ `/a2home/@fs${entry}`);
       const now = new Date();
       const s = core.emptyAppState();
       const key = core.currentMonthKey(now);
@@ -43,8 +43,8 @@ async function seed(page, { a, b, bonusB = 0, expenses = null }) {
       s.budget.selectedMonth = key;
       const v = core.validateAppState(s);
       if (!v.ok) return { ok: false, reason: v.reason };
-      localStorage.setItem('a2-budget:state:v1', JSON.stringify(s));
-      localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ module: 'budget', forestMotion: 'still', guardianSeen: true, offlineAnnounced: true }));
+      localStorage.setItem('a2home:state:v1', JSON.stringify(s));
+      localStorage.setItem('a2home:ui:v1', JSON.stringify({ module: 'budget', forestMotion: 'still', guardianSeen: true, offlineAnnounced: true }));
       return { ok: true, summary: core.computeMonthSummary(month) };
     },
     { entry: coreEntry, a, b, bonusB, expenses },

@@ -1,5 +1,5 @@
 /**
- * Types partagés du domaine A² Budget.
+ * Types partagés du domaine A² Home.
  *
  * UNITÉS :
  * - Tous les montants sont des **centimes d'euro entiers** (2200 € = 220000).

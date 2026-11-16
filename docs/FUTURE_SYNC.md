@@ -1,4 +1,4 @@
-# A² Budget — synchronisation future (V2)
+# A² Home — synchronisation future (V2)
 
 Document de cadrage uniquement : **rien de ce qui suit n'est implémenté en V1**.
 La V1 est 100 % locale (localStorage) et l'export/import JSON est une
@@ -31,7 +31,7 @@ SQLite (fichier local, sauvegardé)
 ## Travaux futurs à prévoir (hors V1)
 
 1. **Migration des données** : importer l'état localStorage
-   (`a2-budget:state:v1`) dans SQLite au premier appariement d'un appareil ;
+   (`a2home:state:v1`) dans SQLite au premier appariement d'un appareil ;
    conserver la version du schéma (`schemaVersion`) des deux côtés.
 2. **Résolution de conflits** : deux appareils modifiant le même mois —
    stratégie à définir (horodatage + champ par champ, ou « dernier gagnant »

@@ -12,7 +12,7 @@ import { APP, PHONE, STORAGE_KEY, UI_KEY, closeSheet, persisted, sheet } from '.
 
 test.use({ viewport: PHONE });
 
-const BACKUP_KEY = 'a2-budget:backup-pre-v31';
+const BACKUP_KEY = 'a2home:backup-pre-v31';
 
 function currentKey(offset = 0): string {
   const d = new Date();

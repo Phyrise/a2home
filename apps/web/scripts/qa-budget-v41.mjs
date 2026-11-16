@@ -19,7 +19,7 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreEntry = resolve(webRoot, '../../packages/core/src/index.ts');
 const outDir = join(webRoot, 'qa', 'budget');
 mkdirSync(outDir, { recursive: true });
-const APP = `http://127.0.0.1:${port}/a2budget/`;
+const APP = `http://127.0.0.1:${port}/a2home/`;
 
 const failures = [];
 const check = (name, ok, detail) => {
@@ -46,7 +46,7 @@ const shot = async (name, opts = {}) => {
 };
 const persistedMonth = () =>
   page.evaluate(() => {
-    const s = JSON.parse(localStorage.getItem('a2-budget:state:v1'));
+    const s = JSON.parse(localStorage.getItem('a2home:state:v1'));
     return s.budget.months.find((m) => m.monthKey === s.budget.selectedMonth);
   });
 

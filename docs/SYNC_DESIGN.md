@@ -24,7 +24,7 @@ les gestes de l'autre (sauf mode développeur).
 ## 1. Architecture
 
 ```
-Téléphone AL (PWA, phyrise.github.io/a2budget/)    Téléphone AC (idem)
+Téléphone AL (PWA, phyrise.github.io/a2home/)    Téléphone AC (idem)
   React + store (AppState, inchangé pour l'UI)        …
   └─ SyncBridge (nouveau, apps/web/src/sync/)
        ├─ Firebase Auth : connexion Google
@@ -39,7 +39,7 @@ Téléphone AL (PWA, phyrise.github.io/a2budget/)    Téléphone AC (idem)
    (option) Cloudflare Worker gratuit « a2-push » : Web Push VAPID (§8)
 ```
 
-- **Hébergement** : GitHub Pages, inchangé (`base: '/a2budget/'`). Aucun Firebase Hosting,
+- **Hébergement** : GitHub Pages, inchangé (`base: '/a2home/'`). Aucun Firebase Hosting,
   aucune Cloud Function (elles exigent l'offre Blaze, donc une carte). Aucun Cloud Storage
   (même raison depuis fin 2024).
 - **Configuration web publique** (`apiKey`, `authDomain`, `projectId`, `appId`…) : ce ne
@@ -228,8 +228,8 @@ n'affecte plus la forêt. On garde la genèse et les 3 derniers.
 `initializeFirestore(app, { localCache: persistentLocalCache({ tabManager:
 persistentMultipleTabManager() }) })` : lectures hors ligne, écritures mises en file et
 **conservées au rechargement**, plusieurs onglets cohérents. Le store garde en plus sa copie
-`localStorage` (premier affichage instantané) sous une **clé distincte** `a2-budget:sync:v1`
-: la clé locale `a2-budget:state:v1` n'est jamais écrasée par la synchro.
+`localStorage` (premier affichage instantané) sous une **clé distincte** `a2home:sync:v1`
+: la clé locale `a2home:state:v1` n'est jamais écrasée par la synchro.
 
 ### 4.2 Écouteurs « delta » (indispensable pour les quotas)
 
@@ -244,7 +244,7 @@ Donc :
    `localStorage`.
 2. Un écouteur par collection : `where('syncedAt', '>', curseur − 2 min)`. Seuls les
    documents écrits depuis le dernier passage sont lus. Le curseur = plus grand `syncedAt`
-   reçu du serveur (jamais d'une écriture en attente), gardé dans `a2-budget:sync:v1`. Le
+   reçu du serveur (jamais d'une écriture en attente), gardé dans `a2home:sync:v1`. Le
    chevauchement de 2 minutes est sans risque (application idempotente).
 3. Resynchronisation complète si : curseur absent, plus vieux que 25 jours (les suppressions
    douces sont purgées à 30), cache IndexedDB vidé (le doc `households/{hid}` n'est plus en
@@ -321,7 +321,7 @@ changent — par exemple l'invitation à usage unique (code de 8 caractères, va
 ## 6. Migration depuis le localStorage
 
 1. **Sauvegarde d'abord** : sur chaque téléphone, export JSON automatique (format actuel,
-   `exportImport.ts`) proposé au téléchargement, plus copie `a2-budget:backup-pre-sync` dans
+   `exportImport.ts`) proposé au téléchargement, plus copie `a2home:backup-pre-sync` dans
    `localStorage`.
 2. **Téléphone de référence** (celui dont les données sont les plus complètes ; l'écran
    montre les deux résumés `ImportSummary` pour choisir) : crée le foyer et envoie son état,
@@ -335,7 +335,7 @@ changent — par exemple l'invitation à usage unique (code de 8 caractères, va
    - `meta/forestMilestones` initialisé depuis cette forêt.
 3. **Second téléphone** : se connecte (liste blanche) ; ses données locales ne sont **pas
    fusionnées** (deux historiques indépendants créeraient des doublons de tâches et
-   fausseraient la forêt). Elles restent intactes sous `a2-budget:state:v1` et dans l'export
+   fausseraient la forêt). Elles restent intactes sous `a2home:state:v1` et dans l'export
    ; un écran propose d'ajouter à la liste commune ses articles de courses non cochés (seul
    ajout utile).
 4. **Se déconnecter** : retour au mode local avec, au choix, la dernière copie synchronisée
@@ -465,7 +465,7 @@ trace dans les données.
    Google via popup puis via helper auto-hébergé, PWA installée. Décide du chemin (§1.1).
    Rien d'autre ne commence avant.
 1. **Domaine** : `replayForest`, faits annulables, maps, jalons + tests.
-2. **Pont** : `diffToOps`, `projectState`, clés `a2-budget:sync:v1`, mode local intact
+2. **Pont** : `diffToOps`, `projectState`, clés `a2home:sync:v1`, mode local intact
    (tests sans Firebase).
 3. **Firebase** : init paresseuse, écran d'accueil (Google ou invité), Auth, liste blanche ;
    règles + `test:rules` (faits en avance : `v5/prep`).
@@ -517,8 +517,8 @@ Domaine : `packages/core/src/sync/` (`DOMAIN_CONTRACTS.md` §15). Pont :
   `diffToOps` minimal et « projection = état local » pour chaque geste,
   deux téléphones sur un faux serveur (`MemoryServer` / `MemoryTransport`,
   règles essentielles, hors ligne, deux ordres de reconnexion).
-- Copie locale du mode synchronisé : `a2-budget:sync:v1` (`syncCache.ts`),
-  jamais `a2-budget:state:v1`.
+- Copie locale du mode synchronisé : `a2home:sync:v1` (`syncCache.ts`),
+  jamais `a2home:state:v1`.
 
 ## 15. Implémentation — étape 3 (connexion)
 
@@ -537,7 +537,7 @@ Firebase) ; le store n'est pas encore branché sur `SyncEngine`.
   seulement derrière un import dynamique ; porte de QA seulement dans le
   build émulateurs).
 - **Compte** (`apps/web/src/account/`) : machine d'état pure
-  (`accountModel.ts`), choix mémorisé `a2-budget:account:v1` =
+  (`accountModel.ts`), choix mémorisé `a2home:account:v1` =
   `{"entry":"guest"|"google"}` (`accountChoice.ts`, jamais synchronisé),
   fournisseur (`AccountContext.tsx`, valeur locale fixe sans config), porte
   (`AccountGate.tsx` : l'accueil tant qu'aucun choix, l'app n'est pas montée
@@ -604,7 +604,7 @@ rien ne change (aucun code de synchronisation exécuté, aucun chunk chargé).
   25 minutes d'absence. Vue locale (`sync/localView.ts`) = reçu + lots en
   attente, visibles tout de suite (le geste suivant voit le précédent).
 - **Runtime** (`sdk/runtime.ts`) : transport + `SyncCore` (moteur, plusieurs
-  écouteurs, `canUndo`) ; copie `a2-budget:sync:v1` (état projeté, curseurs,
+  écouteurs, `canUndo`) ; copie `a2home:sync:v1` (état projeté, curseurs,
   `syncedAt`, `schema`) enregistrée 400 ms après chaque changement et en
   quittant la page ; statut `synced` / `syncing` / `offline` / `error`.
 - **Store** : `AppProvider sync={SyncLink}` (`sync/syncLink.ts`, bundle
@@ -620,7 +620,7 @@ rien ne change (aucun code de synchronisation exécuté, aucun chunk chargé).
   reste). Une tâche confiée à quelqu'un garde « comme prévu » ; le menu ⋯
   garde le choix manuel.
 - **Première connexion** (`account/SyncSetup.tsx`, `sdk/setup.ts`) : copie
-  `a2-budget:backup-pre-sync` d'abord (+ « Garder une copie de mes données
+  `a2home:backup-pre-sync` d'abord (+ « Garder une copie de mes données
   », export JSON). `meta/migration` (`running` / `done`, rôle, heure) :
   vide → « Y mettre mes données » (réclamé par transaction, ce qui est déjà
   sur le serveur est relu et sauté, lots de 450 avec progression) ; envoi de
@@ -632,9 +632,9 @@ rien ne change (aucun code de synchronisation exécuté, aucun chunk chargé).
   le mode change.
 - **Déconnexion** : « Garder sur ce téléphone : la copie commune / mes
   données d'avant » (`state/localCopies.ts`) ; la copie commune remplace
-  `a2-budget:state:v1` seulement après avoir mis l'ancienne de côté
-  (`a2-budget:backup-before-switch`, sauf si déjà dans `backup-pre-sync`).
-  La copie `a2-budget:sync:v1` reste : se reconnecter rouvre directement la
+  `a2home:state:v1` seulement après avoir mis l'ancienne de côté
+  (`a2home:backup-before-switch`, sauf si déjà dans `backup-pre-sync`).
+  La copie `a2home:sync:v1` reste : se reconnecter rouvre directement la
   maison commune.
 - **Indicateur** (`app/SyncIndicator.tsx`) : un petit nuage dans l'en-tête ;
   le mot (« À jour », « Hors ligne — tout est gardé ») en bulle un instant ;
@@ -659,7 +659,7 @@ second téléphone (§6.3).
 
 - Temps réel dans les deux sens : tâche (créée, cochée), article de courses,
   événement, virements (chacun le sien sur le même mois) ; les deux copies
-  `a2-budget:sync:v1` identiques, forêt comprise.
+  `a2home:sync:v1` identiques, forêt comprise.
 - Les deux hors ligne : chacun coche une tâche, ajoute un article, coche son
   virement et change le même salaire ; AL revient, puis AC → tout est là des
   deux côtés, le salaire d'AC (arrivée en dernier) gagne, même forêt (deux
@@ -681,7 +681,7 @@ existante (test unitaire dans `diff.test.ts`).
 - Domaine : `packages/core/src/home/quests.ts` (calendrier déterministe ≈ 1 à 2 par semaine, `questOfDay` : jamais plus d'une, `helpQuest`, validation). AppState : `quests?: { items }`, optionnel.
 - Document `households/a2home/quests/{jour-type}` (ou `{jour-type-dXXXX}` pour le mode développeur) : `{ id, kind, day, tab, spot, createdBy (rôle), helpers: { a?, b? }, doneAt? }` + métadonnées. Pont : `apps/web/src/sync/quests.ts` — création SEULE (sans aide), puis l'aide en mise à jour de champ `helpers.<rôle>` ; jamais de suppression.
 - Règles (bloc « Quêtes communes » de firestore.rules, tests/rules/quests.test.ts) : création par un membre (`createdBy` = son rôle, au plus sa propre aide, sans `doneAt`) ; ensuite chacun n'écrit que `helpers.<son rôle>`, une fois ; `doneAt` seulement avec les deux aides ; pas de suppression.
-- Une quête n'est écrite qu'au premier toucher (sinon : 0 lecture/écriture de plus) ; récompense +3 kompeitō dans le bocal LOCAL de chacun, une fois par quête (`a2-budget:quests:v1`).
+- Une quête n'est écrite qu'au premier toucher (sinon : 0 lecture/écriture de plus) ; récompense +3 kompeitō dans le bocal LOCAL de chacun, une fois par quête (`a2home:quests:v1`).
 - QA : `e2e-sync/qa-quests.spec.ts` (lancé par `qa-sync.mjs`).
 - V5.3 : `spot` (0..2) choisit un emplacement DANS la scène de l'onglet (`features/quests/questPlacement.ts` : perchoirs près du bocal, entre deux rayons, à côté de Totoro…), calculé sur chaque téléphone ; jamais sur un bouton, un champ, un montant ou du texte ; repli sur le bord de la feuille. Données et règles inchangées.
 
@@ -771,7 +771,7 @@ un second toucher « Sûr ? » (4 s). Pur : `sync/reset.ts` ; serveur : `sdk/res
   copie vide (`freshCacheAfterReset`, jamais relue) et remonte le store sur un **nouveau
   lien** : l'ancien état n'est jamais comparé au nouveau, aucune écriture d'avant ne part.
   Le nouveau runtime attend `resetting: false` (3 min au plus), puis relit tout. Les
-  compteurs vus sont gardés dans `a2-budget:sync:v1` (absents : adoptés sans rien effacer).
+  compteurs vus sont gardés dans `a2home:sync:v1` (absents : adoptés sans rien effacer).
 - **Plancher** : le transport ne montre plus aucun document dont `syncedAt` < `resetAt`
   (le cache du SDK peut encore en garder ; les écritures en attente restent). Un document
   « removed » n'est jamais le signal.
@@ -829,7 +829,7 @@ achats neufs. Le kompeitō donné reste (voulu).
   est lue une fois du serveur à l'ouverture et au retour sur l'app (une
   lecture), **après** mes écritures en attente : sinon le SDK rend une fiche
   réduite aux champs de la dernière fusion de présence (vu sur l'émulateur).
-  Copie locale `a2-budget:companions:v1` pour le premier affichage.
+  Copie locale `a2home:companions:v1` pour le premier affichage.
 - **Écriture** : choisir écrit les réglages (invité ; repli des téléphones V5.6)
   et, connecté, la fiche. Affichage immédiat ; un choix fait avant l'ouverture
   du canal est gardé (copie locale comprise) et part à l'ouverture ; hors

@@ -3,10 +3,10 @@
  * syncMode.test.ts.
  *
  * - local : invité, ou sans configuration — l'app d'aujourd'hui, ses données
- *   (`a2-budget:state:v1`), rien d'autre.
+ *   (`a2home:state:v1`), rien d'autre.
  * - setup : connecté avec Google, ce téléphone n'a pas encore rejoint le
  *   foyer (écran de choix : y mettre ses données, ou adopter les communes).
- * - sync : la copie commune (`a2-budget:sync:v1`), affichée tout de suite ;
+ * - sync : la copie commune (`a2home:sync:v1`), affichée tout de suite ;
  *   la synchronisation se branche dès que la session est relue.
  */
 import type { MemberRole } from '../sync/allowlist';

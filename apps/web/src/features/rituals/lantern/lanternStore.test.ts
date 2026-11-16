@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getLantern, lantern, progressOf, remainingMs, restoreLantern, savedLantern } from './lanternStore';
 
-/** Ce qu'un rechargement relirait de la clé `a2-budget:lantern:v1`. */
+/** Ce qu'un rechargement relirait de la clé `a2home:lantern:v1`. */
 const reload = () => restoreLantern(JSON.parse(JSON.stringify(savedLantern(getLantern()))));
 
 describe('lanterne gardée au-delà d’un rechargement', () => {

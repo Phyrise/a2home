@@ -22,7 +22,7 @@ const coreDir = dirname(require.resolve('playwright-core/package.json', { paths:
 const { PNG } = require(join(coreDir, 'lib/utilsBundle'));
 
 const port = Number(process.argv[2] ?? 5187);
-const base = `http://127.0.0.1:${port}/a2budget/`;
+const base = `http://127.0.0.1:${port}/a2home/`;
 const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'qa', 'corrections-saisons');
 mkdirSync(outDir, { recursive: true });
 const VIEW = { width: 390, height: 844 };
@@ -46,7 +46,7 @@ async function newPage(browser) {
   await context.addInitScript(
     `(() => { const T = new Date(${JSON.stringify(WINTER)}).getTime(); const D = Date; const off = T - D.now(); globalThis.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + off])); } static now() { return D.now() + off; } }; })();`,
   );
-  await context.addInitScript(() => localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ devMode: true })));
+  await context.addInitScript(() => localStorage.setItem('a2home:ui:v1', JSON.stringify({ devMode: true })));
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));

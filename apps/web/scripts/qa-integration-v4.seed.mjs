@@ -10,7 +10,7 @@
  * Passé tel quel à `page.evaluate` (fonction autonome, sans fermeture).
  */
 export async function seedIntegrationState({ entry }) {
-  const core = await import(/* @vite-ignore */ `/a2budget/@fs${entry}`);
+  const core = await import(/* @vite-ignore */ `/a2home/@fs${entry}`);
   const now = new Date();
   const day = (d) => core.localDateKey(core.addDays(now, d));
   const wd = (d) => core.isoWeekday(core.addDays(now, d));
@@ -85,9 +85,9 @@ export async function seedIntegrationState({ entry }) {
 
   const v = core.validateAppState(JSON.parse(JSON.stringify(s)));
   if (!v.ok) return { ok: false, reason: v.reason };
-  localStorage.setItem('a2-budget:state:v1', JSON.stringify(s));
+  localStorage.setItem('a2home:state:v1', JSON.stringify(s));
   localStorage.setItem(
-    'a2-budget:ui:v1',
+    'a2home:ui:v1',
     JSON.stringify({ module: 'maison', forestMotion: 'full', guardianSeen: true, offlineAnnounced: true, lanternIntroSeen: true }),
   );
   return { ok: true };

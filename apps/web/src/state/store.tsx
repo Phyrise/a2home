@@ -280,7 +280,7 @@ export function AppProvider({
   adapter?: StorageAdapter;
   /**
    * V5 — mode synchronisé (copie commune) : l'état vient du lien et chaque
-   * transition locale lui est confiée ; `a2-budget:state:v1` n'est ni lu ni
+   * transition locale lui est confiée ; `a2home:state:v1` n'est ni lu ni
    * écrit. Absent (invité) : le store d'avant, inchangé. Fixe pour un montage.
    */
   sync?: SyncLink;

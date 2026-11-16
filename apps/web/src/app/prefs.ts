@@ -1,5 +1,5 @@
 /**
- * Préférences d'interface, séparées des données : clé `a2-budget:ui:v1`.
+ * Préférences d'interface, séparées des données : clé `a2home:ui:v1`.
  * Lecture / écriture toujours protégées (navigation privée, stockage bloqué) :
  * l'app fonctionne avec les valeurs par défaut si le stockage est absent.
  * Jamais `localStorage.clear()`.
@@ -37,7 +37,7 @@ export interface UiPrefs {
   devMode: boolean;
 }
 
-const KEY = 'a2-budget:ui:v1';
+const KEY = 'a2home:ui:v1';
 
 export const DEFAULT_PREFS: UiPrefs = {
   module: 'maison',

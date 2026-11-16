@@ -10,9 +10,9 @@ import { questMemory } from '../features/quests/questMemory';
 import { forgetLocalSeen } from '../features/rituals/letters/letterStore';
 
 export const DATA_MEMORY_KEYS = [
-  'a2-budget:quests:v1',
-  'a2-budget:play:v1',
-  'a2-budget:susuwatari:v1',
+  'a2home:quests:v1',
+  'a2home:play:v1',
+  'a2home:susuwatari:v1',
 ] as const;
 
 export function wipeLocalMemories(storage: Pick<Storage, 'removeItem'> | null = safeStorage()): void {

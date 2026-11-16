@@ -28,7 +28,7 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreEntry = resolve(webRoot, '../../packages/core/src/index.ts');
 const outDir = join(webRoot, 'qa', 'integration');
 mkdirSync(outDir, { recursive: true });
-const APP = `http://localhost:${port}/a2budget/`;
+const APP = `http://localhost:${port}/a2home/`;
 
 const failures = [];
 const check = (name, ok, detail = '') => {
@@ -153,7 +153,7 @@ async function run(label, viewport, phone) {
   const bday = page.locator('.cal-event--birthday').first();
   check(`${label} anniversaire affiché`, (await bday.count()) > 0 && /Anniversaire d.Arthur/.test(await bday.innerText()));
   await shot('10-calendrier-anniversaire');
-  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('a2-budget:state:v1')).calendar.events.length);
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('a2home:state:v1')).calendar.events.length);
   check(`${label} événements enregistrés`, stored === seeded.events + 2, stored);
 
   // Mode développeur : panneau et aperçu de stade.
@@ -170,7 +170,7 @@ async function run(label, viewport, phone) {
   await dev.waitFor();
   await page.waitForTimeout(400);
   await shot('11-dev-panneau');
-  const before = await page.evaluate(() => localStorage.getItem('a2-budget:state:v1'));
+  const before = await page.evaluate(() => localStorage.getItem('a2home:state:v1'));
   await dev.locator('fieldset', { hasText: 'Stade' }).getByRole('button', { name: '6', exact: true }).click();
   await dev.getByRole('button', { name: 'Voir la forêt' }).click();
   await page.waitForTimeout(1200);
@@ -178,7 +178,7 @@ async function run(label, viewport, phone) {
   const pb = await rect(page, '.preview-banner');
   const chip = await rect(page, '.dev-chip');
   check(`${label} bandeau d'aperçu sous le bouton DEV`, pb && chip && (pb.top >= chip.bottom || pb.left >= chip.right || pb.right <= chip.left), { pb, chip });
-  check(`${label} aperçu sans écriture`, before === (await page.evaluate(() => localStorage.getItem('a2-budget:state:v1'))));
+  check(`${label} aperçu sans écriture`, before === (await page.evaluate(() => localStorage.getItem('a2home:state:v1'))));
   await shot('12-dev-apercu-stade6');
   await page.getByRole('button', { name: 'Revenir à la vraie forêt' }).click();
 

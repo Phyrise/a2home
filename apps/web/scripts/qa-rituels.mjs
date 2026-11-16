@@ -18,14 +18,14 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreEntry = resolve(webRoot, '../../packages/core/src/index.ts');
 const outDir = join(webRoot, 'qa', 'rituels');
 mkdirSync(outDir, { recursive: true });
-const APP = `http://localhost:${port}/a2budget/`;
+const APP = `http://localhost:${port}/a2home/`;
 
 /** Construit dans la page un état V2 valide (14 jours de vie commune). */
 async function seed(page, { circles = false, lanterns = false } = {}) {
   await page.goto(`${APP}?module=maison`);
   const result = await page.evaluate(
     async ({ entry, circles, lanterns, motion }) => {
-      const core = await import(/* @vite-ignore */ `/a2budget/@fs${entry}`);
+      const core = await import(/* @vite-ignore */ `/a2home/@fs${entry}`);
       const now = new Date();
       const day = (n) => {
         const d = core.addDays(now, n);
@@ -88,8 +88,8 @@ async function seed(page, { circles = false, lanterns = false } = {}) {
       }
       const v = core.validateAppState(s);
       if (!v.ok) return { ok: false, reason: v.reason };
-      localStorage.setItem('a2-budget:state:v1', JSON.stringify(s));
-      localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ module: 'maison', forestMotion: motion, guardianSeen: false, offlineAnnounced: true }));
+      localStorage.setItem('a2home:state:v1', JSON.stringify(s));
+      localStorage.setItem('a2home:ui:v1', JSON.stringify({ module: 'maison', forestMotion: motion, guardianSeen: false, offlineAnnounced: true }));
       return { ok: true, stage: s.forest.growthStage, creatures: s.forest.unlockedCreatureIds };
     },
     // « still » par défaut : SwiftShader peine sur la scène animée (MOTION=full pour la voir).

@@ -12,8 +12,8 @@ import { openDev as openDevPanel } from './devPanel';
 
 test.use({ viewport: PHONE });
 
-const QUESTS_KEY = 'a2-budget:quests:v1';
-const PLAY_KEY = 'a2-budget:play:v1';
+const QUESTS_KEY = 'a2home:quests:v1';
+const PLAY_KEY = 'a2home:play:v1';
 
 function circle(weekStart: string, text: string): Circle {
   return { id: `c-${weekStart}`, weekStart, heldAt: `${weekStart}T18:00:00.000Z`, gratitude: [{ from: 'a', to: 'b', text }], burdens: [], intentions: [] };

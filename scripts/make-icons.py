@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Génère les icônes PWA d'A² Budget (vraies icônes locales, pas de placeholder)."""
+"""Génère les icônes PWA d'A² Home (vraies icônes locales, pas de placeholder)."""
 import os
 
 from PIL import Image, ImageDraw, ImageFont

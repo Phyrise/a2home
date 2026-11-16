@@ -19,9 +19,12 @@ export interface ImportSummary {
   calendarEventCount: number;
 }
 
+/** Noms d'application acceptés à l'import : l'actuel et celui d'avant le renommage (a2-budget). */
+const IMPORT_APPS: readonly unknown[] = ['a2home', 'a2-budget'];
+
 /** Enveloppe d'export versionnée. */
 interface ExportEnvelope {
-  app: 'a2-budget';
+  app: 'a2home';
   schemaVersion: 2;
   exportedAt: string;
   state: AppState;
@@ -30,7 +33,7 @@ interface ExportEnvelope {
 /** JSON d'export prêt à télécharger. */
 export function buildExportJson(state: AppState): string {
   const envelope: ExportEnvelope = {
-    app: 'a2-budget',
+    app: 'a2home',
     schemaVersion: state.schemaVersion,
     exportedAt: new Date().toISOString(),
     state,
@@ -38,12 +41,12 @@ export function buildExportJson(state: AppState): string {
   return JSON.stringify(envelope, null, 2);
 }
 
-/** Nom de fichier d'export daté : a2-budget-2026-10-01.json */
+/** Nom de fichier d'export daté : a2home-2026-10-01.json */
 export function exportFilename(now: Date = new Date()): string {
   const y = now.getFullYear();
   const m = String(now.getMonth() + 1).padStart(2, '0');
   const d = String(now.getDate()).padStart(2, '0');
-  return `a2-budget-${y}-${m}-${d}.json`;
+  return `a2home-${y}-${m}-${d}.json`;
 }
 
 /**
@@ -67,14 +70,14 @@ export function parseImportJson(
     value !== null &&
     typeof value === 'object' &&
     'app' in value &&
-    (value as { app?: unknown }).app === 'a2-budget' &&
+    IMPORT_APPS.includes((value as { app?: unknown }).app) &&
     'state' in value
       ? (value as { state: unknown }).state
       : value;
 
   if (value !== null && typeof value === 'object' && 'app' in value && 'state' in value) {
     const envelope = value as { app: unknown; schemaVersion?: unknown; state: unknown };
-    if (envelope.app !== 'a2-budget') return { ok: false, reason: 'unexpected-app' };
+    if (!IMPORT_APPS.includes(envelope.app)) return { ok: false, reason: 'unexpected-app' };
     if (envelope.schemaVersion !== 1 && envelope.schemaVersion !== 2) return { ok: false, reason: 'unsupported-version' };
     if (!candidate || typeof candidate !== 'object' || !('schemaVersion' in candidate) || candidate.schemaVersion !== envelope.schemaVersion) return { ok: false, reason: 'version-mismatch' };
   }

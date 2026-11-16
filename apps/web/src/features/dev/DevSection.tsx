@@ -8,7 +8,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { Disclosure } from '../../ui';
 
-const KEY = 'a2-budget:dev-section:v1';
+const KEY = 'a2home:dev-section:v1';
 
 let remembered: string | null | undefined;
 

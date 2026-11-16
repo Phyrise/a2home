@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
 
 const port = Number(process.argv[2] ?? 5184);
-const base = `http://127.0.0.1:${port}/a2budget/`;
+const base = `http://127.0.0.1:${port}/a2home/`;
 const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'qa', 'coquille');
 mkdirSync(outDir, { recursive: true });
 
@@ -49,7 +49,7 @@ async function devPanel(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
   const page = await context.newPage();
   await page.clock.setFixedTime(new Date(DATES.autumn));
-  await page.addInitScript(() => localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ devMode: true })));
+  await page.addInitScript(() => localStorage.setItem('a2home:ui:v1', JSON.stringify({ devMode: true })));
   await page.goto(`${base}?module=budget`);
   await page.locator('.screen-sheet').waitFor();
   await page.locator('.app-header').getByRole('button', { name: 'Mode développeur' }).click();

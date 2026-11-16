@@ -2,13 +2,13 @@
  * Données locales (invité) et synchronisation (V5) : elles ne sont JAMAIS
  * perdues (docs/SYNC_DESIGN.md §6).
  *
- * - Avant la première synchronisation : copie brute de `a2-budget:state:v1`
- *   dans `a2-budget:backup-pre-sync` (une fois), et export JSON proposé.
- * - La synchronisation n'écrit jamais `a2-budget:state:v1` (sa copie vit
- *   sous `a2-budget:sync:v1`) : en se déconnectant, on retrouve ses
+ * - Avant la première synchronisation : copie brute de `a2home:state:v1`
+ *   dans `a2home:backup-pre-sync` (une fois), et export JSON proposé.
+ * - La synchronisation n'écrit jamais `a2home:state:v1` (sa copie vit
+ *   sous `a2home:sync:v1`) : en se déconnectant, on retrouve ses
  *   données d'avant telles quelles.
  * - Se déconnecter en gardant la copie commune : les données d'avant sont
- *   d'abord mises de côté (`a2-budget:backup-before-switch`), puis la copie
+ *   d'abord mises de côté (`a2home:backup-before-switch`), puis la copie
  *   commune devient les données locales.
  *
  * Seuls ces trois accès touchent les clés de données hors du store.
@@ -16,8 +16,8 @@
 import { migrateState, type AppState } from '@a2/core';
 import { STORAGE_KEY } from './storage';
 
-export const BACKUP_PRE_SYNC_KEY = 'a2-budget:backup-pre-sync';
-export const BACKUP_BEFORE_SWITCH_KEY = 'a2-budget:backup-before-switch';
+export const BACKUP_PRE_SYNC_KEY = 'a2home:backup-pre-sync';
+export const BACKUP_BEFORE_SWITCH_KEY = 'a2home:backup-before-switch';
 
 function read(key: string): string | null {
   try {

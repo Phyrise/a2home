@@ -1,4 +1,4 @@
-# A² Budget — Spécification produit (V1, révisée V4)
+# A² Home — Spécification produit (V1, révisée V4)
 
 Application de budget commun pour un couple. Objectif : comprendre en quelques
 secondes combien chacun doit verser sur le compte commun et **où en est le
@@ -7,7 +7,7 @@ estimé, voir « Solde du compte commun »).
 
 - Interface en **français** ; code et identifiants en **anglais**.
 - V1 100 % locale : PWA React/TypeScript/Vite servie sur GitHub Pages
-  (`https://phyrise.github.io/a2budget/`), persistance `localStorage`.
+  (`https://phyrise.github.io/a2home/`), persistance `localStorage`.
 - Pas de backend, pas de compte, pas d'authentification, pas de synchronisation,
   pas de connexion bancaire, pas d'analytics, aucun service externe.
 - Aucune donnée financière n'est envoyée sur le réseau, placée dans une URL,
@@ -186,7 +186,7 @@ Navigation par état React, sans routeur. Navigation inférieure fixe :
 - `StorageAdapter` asynchrone minimal : `load(): Promise<PersistedState | null>`,
   `save(state): Promise<void>`. V1 : `LocalStorageAdapter` uniquement.
   Les composants n'appellent jamais `localStorage` directement.
-- Clé dédiée : `a2-budget:state:v1`. Chargement avant toute sauvegarde ; un
+- Clé dédiée : `a2home:state:v1`. Chargement avant toute sauvegarde ; un
   état initial vide ne doit jamais écraser les données au démarrage
   (notamment React StrictMode). Écritures sérialisées. Sauvegarde de chaque
   modification valide sans debounce fragile.
@@ -206,8 +206,8 @@ Navigation par état React, sans routeur. Navigation inférieure fixe :
 
 ## PWA et GitHub Pages
 
-- `base: '/a2budget/'` dans Vite. Manifest : name « A² Budget », short_name
-  « Budget », start_url et scope `/a2budget/`, display `standalone`, couleurs
+- `base: '/a2home/'` dans Vite. Manifest : name « A² Home », short_name
+  « Budget », start_url et scope `/a2home/`, display `standalone`, couleurs
   cohérentes. Toutes les ressources et l'enregistrement du service worker
   respectent ce sous-chemin.
 - `vite-plugin-pwa` (mode `injectManifest`, SW custom `src/sw.ts`) : précache
@@ -216,7 +216,7 @@ Navigation par état React, sans routeur. Navigation inférieure fixe :
   inclut `jpg`/`png` (forêt, avatars) pour le mode hors ligne ; le bloc
   `workbox.globPatterns` seul ne configure pas le manifest en mode
   `injectManifest`.
-- Service worker limité à `/a2budget/` ; caches préfixés `a2-budget` ; ne
+- Service worker limité à `/a2home/` ; caches préfixés `a2home` ; ne
   jamais effacer les caches des autres projets. Une mise à jour de l'application
   ne doit pas toucher au stockage financier.
 - **Mise à jour volontaire** : le nouveau worker reste en attente (pas de

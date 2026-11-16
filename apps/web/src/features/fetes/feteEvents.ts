@@ -1,8 +1,8 @@
 /**
  * Fêtes (V4.3) : petits signaux de fenêtre pour rejouer une fête à la demande
  * (panneau DEV, aperçus non persistants) et préférence locale « déjà vue »
- * (clé dédiée `a2-budget:fetes:v1`, comme `a2-budget:calendar:v1` :
- * `a2-budget:ui:v1` est réécrite en entier par la coquille).
+ * (clé dédiée `a2home:fetes:v1`, comme `a2home:calendar:v1` :
+ * `a2home:ui:v1` est réécrite en entier par la coquille).
  *
  * - `a2:fete` (detail 'a' | 'b') : la fête d'AL (Jiji) ou d'AC (Calcifer).
  *
@@ -12,7 +12,7 @@
  */
 import { useEffect, useRef } from 'react';
 
-const KEY = 'a2-budget:fetes:v1';
+const KEY = 'a2home:fetes:v1';
 const PARTY = 'a2:fete';
 
 export type PartyWho = 'a' | 'b';

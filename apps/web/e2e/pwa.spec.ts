@@ -15,7 +15,7 @@ import path from 'node:path';
  */
 
 // Dossier des builds : A2_PWA_DIR si défini (même variable que pwa-builds.sh).
-const PWA_DIR = process.env.A2_PWA_DIR ?? '/tmp/a2budget/pwa';
+const PWA_DIR = process.env.A2_PWA_DIR ?? '/tmp/a2home/pwa';
 const V1 = path.join(PWA_DIR, 'dist-v1');
 const V2 = path.join(PWA_DIR, 'dist-v2');
 const pwaReady = existsSync(V1) && existsSync(V2);
@@ -23,7 +23,7 @@ const pwaSkipReason =
   'builds PWA absents : lancer apps/web/scripts/pwa-builds.sh avant la suite';
 // Port du serveur statique : A2_PWA_PORT si défini (plusieurs suites en parallèle).
 const PORT = Number(process.env.A2_PWA_PORT ?? 4210);
-const BASE = `http://127.0.0.1:${PORT}/a2budget/`;
+const BASE = `http://127.0.0.1:${PORT}/a2home/`;
 
 const MIME: Record<string, string> = {
   '.html': 'text/html',
@@ -45,8 +45,8 @@ function createServer(root: string): http.Server {
   return http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`);
     let p = decodeURIComponent(url.pathname);
-    if (p.startsWith('/a2budget/')) {
-      p = p.slice('/a2budget/'.length);
+    if (p.startsWith('/a2home/')) {
+      p = p.slice('/a2home/'.length);
     }
     if (p === '' || p.endsWith('/')) {
       p += 'index.html';
@@ -72,7 +72,7 @@ function listen(server: http.Server): Promise<void> {
 /**
  * Attend que le précache workbox soit réellement rempli des entrées critiques
  * (bundle applicatif + assets du thème). Le nom du cache de précache inclut
- * le scope (préfixe « a2-budget »), d'où la recherche par préfixe.
+ * le scope (préfixe « a2home »), d'où la recherche par préfixe.
  */
 interface PrecacheState {
   count: number;
@@ -82,7 +82,7 @@ interface PrecacheState {
 async function readPrecache(page: import('@playwright/test').Page): Promise<PrecacheState | null> {
   return page.evaluate(async () => {
     const names = await caches.keys();
-    const precacheName = names.find((n) => n.startsWith('a2-budget-precache'));
+    const precacheName = names.find((n) => n.startsWith('a2home-precache'));
     if (!precacheName) {
       return null;
     }
@@ -144,7 +144,7 @@ test.describe('PWA', () => {
     // Le monde (peintures) et les polices auto-hébergées sont dans le précache.
     const cachedUrls = await page.evaluate(async () => {
       const names = await caches.keys();
-      const name = names.find((n) => n.startsWith('a2-budget-precache'));
+      const name = names.find((n) => n.startsWith('a2home-precache'));
       const cache = await caches.open(name as string);
       return (await cache.keys()).map((r) => r.url);
     });

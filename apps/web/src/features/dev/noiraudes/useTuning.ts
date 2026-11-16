@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DEFAULT_SOOT_PARAMS, cloneParams, normalizeParams, type SootSpriteParams } from '../../../creatures/susuwatari';
 import { TABS, type TuneTab } from './paramSpecs';
 
-export const TUNING_KEY = 'a2-budget:noiraudes-lab:v1';
+export const TUNING_KEY = 'a2home:noiraudes-lab:v1';
 export const SLOTS = ['A', 'B', 'C'] as const;
 export type Slot = (typeof SLOTS)[number];
 

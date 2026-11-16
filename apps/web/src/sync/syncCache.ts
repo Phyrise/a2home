@@ -2,7 +2,7 @@
  * Copie locale du mode synchronisé (docs/SYNC_DESIGN.md §4.1–4.2) : dernier
  * état projeté (premier affichage instantané, avant même que le SDK soit
  * chargé) et curseurs des écouteurs delta, sous une clé DISTINCTE. La clé
- * locale `a2-budget:state:v1` (invité, données d'avant) n'est jamais écrite
+ * locale `a2home:state:v1` (invité, données d'avant) n'est jamais écrite
  * par la synchronisation.
  *
  * Présente = ce téléphone a rejoint le foyer (plus d'écran de choix).
@@ -11,7 +11,7 @@
 import { validateAppState, type AppState, type Role } from '@a2/core';
 import { COLLECTIONS, isPlainRecord, type CollectionName } from './docs';
 
-export const SYNC_STORAGE_KEY = 'a2-budget:sync:v1';
+export const SYNC_STORAGE_KEY = 'a2home:sync:v1';
 
 /** Chevauchement des écouteurs delta (application idempotente : sans risque). */
 export const CURSOR_OVERLAP_MS = 2 * 60_000;

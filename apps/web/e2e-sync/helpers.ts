@@ -5,9 +5,9 @@
  */
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 
-export const APP = '/a2budget/';
-export const STATE_KEY = 'a2-budget:state:v1';
-export const ACCOUNT_KEY = 'a2-budget:account:v1';
+export const APP = '/a2home/';
+export const STATE_KEY = 'a2home:state:v1';
+export const ACCOUNT_KEY = 'a2home:account:v1';
 const PROJECT = 'demo-a2home';
 const FIRESTORE = `http://127.0.0.1:8180`;
 const AUTH = `http://127.0.0.1:9180`;
@@ -138,8 +138,8 @@ export async function listDocs(path: string): Promise<Record<string, Record<stri
   return Object.fromEntries((body.documents ?? []).map((d) => [d.name.slice(d.name.lastIndexOf('/') + 1), fields(d.fields ?? {})]));
 }
 
-export const SYNC_KEY = 'a2-budget:sync:v1';
-export const BACKUP_KEY = 'a2-budget:backup-pre-sync';
+export const SYNC_KEY = 'a2home:sync:v1';
+export const BACKUP_KEY = 'a2home:backup-pre-sync';
 
 /** L'écran de la première connexion (« Notre maison commune »). */
 export function setupScreen(page: Page) {

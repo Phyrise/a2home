@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { DEFAULT_PREFS, readPrefs } from './prefs';
 
-const KEY = 'a2-budget:ui:v1';
+const KEY = 'a2home:ui:v1';
 
 function withStored(raw: string | null) {
   vi.stubGlobal('window', { localStorage: { getItem: (k: string) => (k === KEY ? raw : null) } });

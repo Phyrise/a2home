@@ -1,9 +1,9 @@
 /**
  * Choix de l'accueil, mémorisé sur le téléphone (V5) : « Se connecter avec
  * Google » ou « Continuer en invité ». Préférence d'interface locale, sous une
- * clé dédiée `a2-budget:account:v1` (comme `a2-budget:sound:v1` : la clé
- * `a2-budget:ui:v1` est réécrite en entier par la coquille). Jamais
- * synchronisée, jamais mêlée aux données (`a2-budget:state:v1`).
+ * clé dédiée `a2home:account:v1` (comme `a2home:sound:v1` : la clé
+ * `a2home:ui:v1` est réécrite en entier par la coquille). Jamais
+ * synchronisée, jamais mêlée aux données (`a2home:state:v1`).
  *
  * Lecture et écriture protégées : sans stockage, l'accueil revient à chaque
  * ouverture et l'app fonctionne quand même.
@@ -11,7 +11,7 @@
 
 export type AccountEntry = 'guest' | 'google';
 
-export const ACCOUNT_KEY = 'a2-budget:account:v1';
+export const ACCOUNT_KEY = 'a2home:account:v1';
 
 interface StoredChoice {
   entry: AccountEntry;

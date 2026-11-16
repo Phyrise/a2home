@@ -1,6 +1,6 @@
 /**
  * Synchronisation en marche (docs/SYNC_DESIGN.md §3–4) : transport Firestore
- * + moteur (SyncCore), copie locale `a2-budget:sync:v1` tenue à jour,
+ * + moteur (SyncCore), copie locale `a2home:sync:v1` tenue à jour,
  * statut pour l'indicateur discret.
  *
  * - Démarrage depuis le cache du SDK ; tout relire du serveur seulement si

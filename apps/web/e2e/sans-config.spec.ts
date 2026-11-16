@@ -24,7 +24,7 @@ test('sans configuration Firebase : ni accueil ni compte, rien vers Google', asy
 
   await page.reload();
   await expect(page.locator('.screen-sheet')).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem('a2-budget:account:v1'))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem('a2home:account:v1'))).toBeNull();
   const servers = requests.filter((url) => {
     const { hostname } = new URL(url);
     return /(^|\.)(googleapis\.com|google\.com|gstatic\.com|firebaseapp\.com|firebaseio\.com|firebase\.com)$/.test(hostname);

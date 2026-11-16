@@ -4,7 +4,7 @@
  * Le temps est toujours calculé depuis l'horloge (Date.now), jamais en
  * comptant des ticks : une mise en arrière-plan ne fausse rien.
  * V4.2 : la session en cours (ou finie mais pas encore mémorisée) est aussi
- * gardée sous une clé dédiée `a2-budget:lantern:v1` (comme les petits sons) :
+ * gardée sous une clé dédiée `a2home:lantern:v1` (comme les petits sons) :
  * un rechargement, une app tuée en arrière-plan ou une mise à jour ne font
  * plus perdre une lanterne menée au bout. Lecture et écriture protégées ;
  * rien d'illisible n'est restauré.
@@ -67,7 +67,7 @@ const INITIAL: LanternState = {
 /** Dernière durée choisie (menu ⋯ d'une tâche, préparation) : le temps de la visite. */
 let lastMinutes = 10;
 
-const KEY = 'a2-budget:lantern:v1';
+const KEY = 'a2home:lantern:v1';
 
 /** Ce qui est gardé d'une session : de quoi la reprendre, ou la mémoriser. */
 type SavedLantern = Pick<

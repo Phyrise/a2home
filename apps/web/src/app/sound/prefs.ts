@@ -1,6 +1,6 @@
 /**
- * Préférence « Petits sons » — clé dédiée `a2-budget:sound:v1` (les
- * préférences d'interface `a2-budget:ui:v1` appartiennent à la coquille).
+ * Préférence « Petits sons » — clé dédiée `a2home:sound:v1` (les
+ * préférences d'interface `a2home:ui:v1` appartiennent à la coquille).
  * Défaut : activé, volume bas. Lecture / écriture toujours protégées : sans
  * stockage, la préférence vaut pour la session. Jamais `localStorage.clear()`.
  *
@@ -13,7 +13,7 @@ export interface SoundPrefs {
   enabled: boolean;
 }
 
-const KEY = 'a2-budget:sound:v1';
+const KEY = 'a2home:sound:v1';
 const DEFAULT: SoundPrefs = { enabled: true };
 
 function read(): SoundPrefs {

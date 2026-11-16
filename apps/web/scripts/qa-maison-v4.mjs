@@ -27,9 +27,9 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(webRoot, 'qa', 'maison-v4');
 mkdirSync(outDir, { recursive: true });
 
-const BASE = `http://127.0.0.1:${port}/a2budget/`;
-const KEY = 'a2-budget:state:v1';
-const UI_KEY = 'a2-budget:ui:v1';
+const BASE = `http://127.0.0.1:${port}/a2home/`;
+const KEY = 'a2home:state:v1';
+const UI_KEY = 'a2home:ui:v1';
 
 writeFileSync(
   join(outDir, 'fixtures.html'),

@@ -6,7 +6,7 @@
  * événements du calendrier passés et à venir. validateAppState doit passer.
  */
 export async function seedShellState({ entry, module, devMode }) {
-  const core = await import(/* @vite-ignore */ `/a2budget/@fs${entry}`);
+  const core = await import(/* @vite-ignore */ `/a2home/@fs${entry}`);
   const now = new Date();
   const at = (d, h, m = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m);
   const key = (d) => core.localDateKey(d);
@@ -80,9 +80,9 @@ export async function seedShellState({ entry, module, devMode }) {
 
   const v = core.validateAppState(JSON.parse(JSON.stringify(s)));
   if (!v.ok) return { ok: false, reason: v.reason };
-  localStorage.setItem('a2-budget:state:v1', JSON.stringify(s));
+  localStorage.setItem('a2home:state:v1', JSON.stringify(s));
   localStorage.setItem(
-    'a2-budget:ui:v1',
+    'a2home:ui:v1',
     JSON.stringify({ module, forestMotion: 'still', guardianSeen: true, offlineAnnounced: true, lanternIntroSeen: true, devMode }),
   );
   return {

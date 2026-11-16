@@ -1,4 +1,4 @@
-# A² Budget — Direction visuelle (V1)
+# A² Home — Direction visuelle (V1)
 
 Une petite application calme, chaleureuse, précise et agréable à rouvrir.
 Esthétique éditoriale sobre, hiérarchie forte, peu de bruit visuel.

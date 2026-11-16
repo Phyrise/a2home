@@ -14,7 +14,7 @@ import { chromium } from '@playwright/test';
 const here = dirname(fileURLToPath(import.meta.url));
 const out = resolve(here, '../qa/monde');
 mkdirSync(out, { recursive: true });
-const BASE = process.env.LAB_URL ?? 'http://localhost:5183/a2budget/world-lab.html';
+const BASE = process.env.LAB_URL ?? 'http://localhost:5183/a2home/world-lab.html';
 const filter = process.argv[2] ?? '';
 
 const VIEWS = {

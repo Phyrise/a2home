@@ -8,7 +8,7 @@ describe('app import/export V2 integration', () => {
     const legacy = emptyState();
     legacy.settings.personA.name = 'Personne A';
     legacy.settings.defaultReserveTargetCents = 50_000;
-    const result = parseImportJson(JSON.stringify({ app: 'a2-budget', schemaVersion: 1, state: legacy }));
+    const result = parseImportJson(JSON.stringify({ app: 'a2home', schemaVersion: 1, state: legacy }));
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.state.schemaVersion).toBe(2);
@@ -44,10 +44,15 @@ describe('app import/export V2 integration', () => {
   });
   it('rejects malformed data and unsupported envelope versions without accepting an inner V2', () => {
     expect(parseImportJson('{')).toEqual({ ok: false, reason: 'invalid-json' });
-    expect(parseImportJson(JSON.stringify({ app: 'a2-budget', schemaVersion: 99, state: emptyAppState() }))).toEqual({ ok: false, reason: 'unsupported-version' });
+    expect(parseImportJson(JSON.stringify({ app: 'a2home', schemaVersion: 99, state: emptyAppState() }))).toEqual({ ok: false, reason: 'unsupported-version' });
   });
   it('rejects mismatched schema versions and another application', () => {
-    expect(parseImportJson(JSON.stringify({ app: 'a2-budget', schemaVersion: 1, state: emptyAppState() }))).toEqual({ ok: false, reason: 'version-mismatch' });
+    expect(parseImportJson(JSON.stringify({ app: 'a2home', schemaVersion: 1, state: emptyAppState() }))).toEqual({ ok: false, reason: 'version-mismatch' });
     expect(parseImportJson(JSON.stringify({ app: 'other', schemaVersion: 2, state: emptyAppState() }))).toEqual({ ok: false, reason: 'unexpected-app' });
+  });
+  it('still imports a backup made before the a2-budget → a2home rename', () => {
+    const legacy = JSON.parse(buildExportJson(emptyAppState())) as { app: string };
+    legacy.app = 'a2-budget';
+    expect(parseImportJson(JSON.stringify(legacy)).ok).toBe(true);
   });
 });

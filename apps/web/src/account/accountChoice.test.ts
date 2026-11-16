@@ -26,7 +26,7 @@ describe('choix de l’accueil', () => {
   });
 
   it('mémorisé sous sa propre clé, sans toucher aux données ni aux préférences', () => {
-    const storage = fakeStorage({ 'a2-budget:state:v1': '{"x":1}', 'a2-budget:ui:v1': '{"module":"budget"}' });
+    const storage = fakeStorage({ 'a2home:state:v1': '{"x":1}', 'a2home:ui:v1': '{"module":"budget"}' });
     vi.stubGlobal('window', { localStorage: storage });
     expect(readEntry()).toBeNull();
     writeEntry('guest');
@@ -34,8 +34,8 @@ describe('choix de l’accueil', () => {
     expect(readEntry()).toBe('guest');
     writeEntry(null);
     expect(storage.data.has(ACCOUNT_KEY)).toBe(false);
-    expect(storage.data.get('a2-budget:state:v1')).toBe('{"x":1}');
-    expect(storage.data.get('a2-budget:ui:v1')).toBe('{"module":"budget"}');
+    expect(storage.data.get('a2home:state:v1')).toBe('{"x":1}');
+    expect(storage.data.get('a2home:ui:v1')).toBe('{"module":"budget"}');
   });
 
   it('stockage bloqué : ni erreur ni choix (l’accueil revient)', () => {

@@ -18,8 +18,8 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreEntry = resolve(webRoot, '../../packages/core/src/index.ts');
 const outDir = join(webRoot, 'qa', 'budget-coquille');
 mkdirSync(outDir, { recursive: true });
-const APP = `http://localhost:${port}/a2budget/`;
-const KEY = 'a2-budget:state:v1';
+const APP = `http://localhost:${port}/a2home/`;
+const KEY = 'a2home:state:v1';
 
 const failures = [];
 const check = (name, ok, detail = '') => {
@@ -32,7 +32,7 @@ const stored = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)
 async function seed(page, module = 'budget') {
   await page.goto(`${APP}?module=${module}`);
   const r = await page.evaluate(async ({ entry, module }) => {
-    const core = await import(/* @vite-ignore */ `/a2budget/@fs${entry}`);
+    const core = await import(/* @vite-ignore */ `/a2home/@fs${entry}`);
     const now = new Date();
     let s = core.emptyAppState();
     const key = core.currentMonthKey(now);
@@ -51,8 +51,8 @@ async function seed(page, module = 'budget') {
     void today;
     const v = core.validateAppState(s);
     if (!v.ok) return { ok: false, reason: v.reason };
-    localStorage.setItem('a2-budget:state:v1', JSON.stringify(s));
-    localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ module, forestMotion: 'still', guardianSeen: true, offlineAnnounced: true }));
+    localStorage.setItem('a2home:state:v1', JSON.stringify(s));
+    localStorage.setItem('a2home:ui:v1', JSON.stringify({ module, forestMotion: 'still', guardianSeen: true, offlineAnnounced: true }));
     return { ok: true };
   }, { entry: coreEntry, module });
   if (!r.ok) throw new Error(`État invalide : ${r.reason}`);

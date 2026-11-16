@@ -1,7 +1,7 @@
 /**
  * QA visuelle de l'agent UI : captures Playwright de chaque écran / état,
  * à 390 × 844 (iPhone) et 1440 × 900, avec des données réalistes construites
- * par le core (@a2/core) et injectées dans localStorage (a2-budget:state:v1).
+ * par le core (@a2/core) et injectées dans localStorage (a2home:state:v1).
  *
  * Usage (serveur de dev déjà lancé) :
  *   pnpm --filter @a2/web exec vite --port 5181 --strictPort &
@@ -20,9 +20,9 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(webRoot, 'qa', 'ui');
 mkdirSync(outDir, { recursive: true });
 
-const BASE = `http://localhost:${port}/a2budget/`;
-const KEY = 'a2-budget:state:v1';
-const UI_KEY = 'a2-budget:ui:v1';
+const BASE = `http://localhost:${port}/a2home/`;
+const KEY = 'a2home:state:v1';
+const UI_KEY = 'a2home:ui:v1';
 
 // ---------------------------------------------------------------------------
 // Fixtures construites par le core, dans le navigateur (Vite résout @a2/core).
@@ -341,7 +341,7 @@ for (const vp of (process.env.QA_VP ?? 'm,d').split(',')) {
     await page.evaluate(() => {
       const original = Storage.prototype.setItem;
       Storage.prototype.setItem = function (key, value) {
-        if (key === 'a2-budget:state:v1') throw new DOMException('Quota', 'QuotaExceededError');
+        if (key === 'a2home:state:v1') throw new DOMException('Quota', 'QuotaExceededError');
         return original.call(this, key, value);
       };
     });

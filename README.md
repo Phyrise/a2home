@@ -1,4 +1,4 @@
-# A² Budget
+# A² Home
 
 Petite application de budget commun pour un couple : combien chacun verse sur
 le compte commun, et combien il reste après les dépenses prévues.
@@ -7,7 +7,7 @@ V1 : PWA 100 % locale (React + TypeScript + Vite), servie sur GitHub Pages,
 persistance `localStorage`. Pas de compte, pas de backend, pas de
 synchronisation, aucune donnée financière envoyée sur le réseau.
 
-- URL cible : <https://phyrise.github.io/a2budget/>
+- URL cible : <https://phyrise.github.io/a2home/>
 - Docs : [SPEC](docs/SPEC.md) · [CONTRACTS](docs/CONTRACTS.md) ·
   [DESIGN](docs/DESIGN.md) · [FUTURE_SYNC](docs/FUTURE_SYNC.md)
 
@@ -18,11 +18,11 @@ Prérequis : Node.js ≥ 22.12 (LTS) et pnpm (la version est fixée dans
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev            # http://localhost:5173/a2budget/
+pnpm dev            # http://localhost:5173/a2home/
 ```
 
 Le serveur dev écoute sur `0.0.0.0` : depuis un téléphone sur le même Wi-Fi,
-ouvrir `http://<ip-du-serveur>:5173/a2budget/` (autoriser le port 5173 dans le
+ouvrir `http://<ip-du-serveur>:5173/a2home/` (autoriser le port 5173 dans le
 firewall si besoin).
 
 ## Scripts
@@ -38,7 +38,7 @@ firewall si besoin).
 ## PWA et hors ligne
 
 Le service worker (stratégie `injectManifest`, `apps/web/src/sw.ts`) précache
-l'interface et les assets locaux. Les caches sont préfixés `a2-budget` pour ne
+l'interface et les assets locaux. Les caches sont préfixés `a2home` pour ne
 jamais collider avec les autres projets de la même origine.
 
 - Le serveur de développement **ne sert pas** le service worker : tester la
@@ -59,7 +59,7 @@ jamais collider avec les autres projets de la même origine.
 ## Sauvegarde et transfert
 
 - **Export** (Réglages) : fichier JSON versionné daté
-  (`a2-budget-AAAA-MM-JJ.json`). Il contient vos données personnelles : ne le
+  (`a2home-AAAA-MM-JJ.json`). Il contient vos données personnelles : ne le
   partagez qu'avec votre moitié.
 - **Import** : validation + résumé avant confirmation de remplacement ; vous
   pouvez exporter les données courantes avant de remplacer. Un fichier invalide
@@ -79,12 +79,12 @@ Le workflow `.github/workflows/ci.yml` :
 
 Prérequis côté dépôt : Pages activée avec la source **GitHub Actions**
 (Paramètres → Pages). L'application est servie sous le sous-chemin
-`/a2budget/` (`base` de Vite + manifest + service worker alignés).
+`/a2home/` (`base` de Vite + manifest + service worker alignés).
 
 ## Architecture
 
 ```
-a2budget/
+a2home/
 ├── apps/web/          PWA React + Vite (vue, styles, état, PWA)
 │   └── src/
 │       ├── state/     StorageAdapter + store React (lead)

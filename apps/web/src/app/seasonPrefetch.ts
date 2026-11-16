@@ -11,7 +11,7 @@
  *   (plan : seasonAssets.planSeasonPrefetch).
  * Une image à la fois, jamais de rafale ; une image déjà en cache est sautée.
  * Les requêtes passent par le service worker, qui les met dans le cache
- * « a2-budget-seasons » (sw.ts) : sans service worker (développement), rien
+ * « a2home-seasons » (sw.ts) : sans service worker (développement), rien
  * n'est préchargé.
  */
 import { useEffect, useRef } from 'react';

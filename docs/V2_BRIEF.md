@@ -67,7 +67,7 @@ espaces insécables avant « : ; ? ! € »), montants alignés.
   du header), ouvrant des **feuilles plein écran** (dialog modal, focus piégé,
   Échap, retour au bouton d'origine, glisser vers le bas pour fermer).
 - L'app s'ouvre sur le **dernier module utilisé** (Maison par défaut), mémorisé
-  dans `localStorage` sous `a2-budget:ui:v1` (clé distincte des données ;
+  dans `localStorage` sous `a2home:ui:v1` (clé distincte des données ;
   jamais `localStorage.clear()`). `?module=` dans l'URL reste supporté.
 
 ## 3. Écrans
@@ -121,7 +121,7 @@ quoi), sans score ; Courses = derniers articles achetés.
 ### Réglages (feuille)
 Personnes (nom, salaire de base, taux de base, taux variable), dépenses
 récurrentes, réserve par défaut, « Appliquer au mois affiché », pause de la
-forêt, **Forêt : vivante / douce / immobile** (stocké dans `a2-budget:ui:v1`),
+forêt, **Forêt : vivante / douce / immobile** (stocké dans `a2home:ui:v1`),
 export/import JSON (résumé + confirmation), recommencer à zéro (confirmation
 forte), à propos. Les valeurs par défaut s'appliquent aux nouveaux mois.
 
@@ -189,6 +189,6 @@ Classes de base garanties par la coquille (agent UI, `styles/base.css`) :
   (anneau ambre), labels explicites, canvas `aria-hidden`, rien d'informatif
   seulement dans la scène, `prefers-reduced-motion` respecté.
 - Données : jamais d'appel réseau, rien dans l'URL sauf `?module=`, clés
-  `a2-budget:*` uniquement.
+  `a2home:*` uniquement.
 - Vérification visuelle obligatoire : captures Playwright à 390×844 (et
   1440×900) de chaque écran / état, regardées et critiquées avant de conclure.

@@ -59,7 +59,7 @@ test('AL choisit Hin puis recharge : toujours Hin (fiche du compte)', async ({ b
   await expectStored('hin');
   // Réglages réécrits sans compagnon et copie locale effacée : seule la fiche du serveur peut le rendre.
   await oldAppRewrite();
-  await al.page.evaluate(() => window.localStorage.removeItem('a2-budget:companions:v1'));
+  await al.page.evaluate(() => window.localStorage.removeItem('a2home:companions:v1'));
   await al.page.reload();
   await expect(syncIndicator(al.page)).toHaveAttribute('title', 'À jour', SYNC_READY);
   expect(await shown(al.page, 'a')).toBe('avec Hin');
@@ -196,8 +196,8 @@ test('remise à zéro (mode développeur) : les réglages repartent de zéro, le
 
   // Mode développeur (préférence d'interface), puis « Tout remettre à zéro ».
   await al.page.evaluate(() => {
-    const ui = JSON.parse(localStorage.getItem('a2-budget:ui:v1') ?? '{}') as Record<string, unknown>;
-    localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ ...ui, devMode: true }));
+    const ui = JSON.parse(localStorage.getItem('a2home:ui:v1') ?? '{}') as Record<string, unknown>;
+    localStorage.setItem('a2home:ui:v1', JSON.stringify({ ...ui, devMode: true }));
   });
   await al.page.reload();
   await expect(syncIndicator(al.page)).toHaveAttribute('title', 'À jour', SYNC_READY);

@@ -19,7 +19,7 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreEntry = resolve(webRoot, '../../packages/core/src/index.ts');
 const outDir = join(webRoot, 'qa', 'corrections');
 mkdirSync(outDir, { recursive: true });
-const APP = `http://localhost:${port}/a2budget/`;
+const APP = `http://localhost:${port}/a2home/`;
 
 const results = [];
 const check = (name, ok, detail = '') => {
@@ -30,7 +30,7 @@ const check = (name, ok, detail = '') => {
 async function seed(page) {
   await page.goto(`${APP}?module=maison`);
   const r = await page.evaluate(async ({ entry }) => {
-    const core = await import(/* @vite-ignore */ `/a2budget/@fs${entry}`);
+    const core = await import(/* @vite-ignore */ `/a2home/@fs${entry}`);
     const now = new Date();
     const day = (n) => {
       const d = core.addDays(now, n);
@@ -65,8 +65,8 @@ async function seed(page) {
     }
     const v = core.validateAppState(s);
     if (!v.ok) return { ok: false, reason: v.reason };
-    localStorage.setItem('a2-budget:state:v1', JSON.stringify(s));
-    localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ module: 'maison', forestMotion: 'still', guardianSeen: true, offlineAnnounced: true }));
+    localStorage.setItem('a2home:state:v1', JSON.stringify(s));
+    localStorage.setItem('a2home:ui:v1', JSON.stringify({ module: 'maison', forestMotion: 'still', guardianSeen: true, offlineAnnounced: true }));
     return { ok: true };
   }, { entry: coreEntry });
   if (!r.ok) throw new Error(`État invalide : ${r.reason}`);
@@ -74,7 +74,7 @@ async function seed(page) {
   await page.locator('.screen-sheet').waitFor();
   // Instrumente la lanterne de la forêt (même module que l'app en dev).
   await page.evaluate(async () => {
-    const mod = await import('/a2budget/src/world/engine/Engine.ts');
+    const mod = await import('/a2home/src/world/engine/Engine.ts');
     window.__focus = [];
     const orig = mod.WorldEngine.prototype.focus;
     mod.WorldEngine.prototype.focus = function (p, who) {

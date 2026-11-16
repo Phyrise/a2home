@@ -20,7 +20,7 @@
 /** Même union que world/types.ts (dupliquée : ce module reste sans import). */
 export type SeasonName = 'spring' | 'summer' | 'autumn' | 'winter';
 
-export const SEASONS_CACHE = 'a2-budget-seasons';
+export const SEASONS_CACHE = 'a2home-seasons';
 /** En-tête ajouté par le service worker : date de mise en cache (ms). */
 export const CACHED_AT_HEADER = 'x-a2-cached-at';
 /** Âge maximal d'une entrée d'une saison non courante. */
@@ -68,7 +68,7 @@ export function isSeasonAsset(pathname: string): boolean {
 
 /**
  * Nom logique (sans hash) et saison d'une image de saison, ex.
- * `/a2budget/assets/season-winter-stage-3-AbC_12-x.webp` →
+ * `/a2home/assets/season-winter-stage-3-AbC_12-x.webp` →
  * `{ key: 'season-winter-stage-3', season: 'winter' }`. null sinon.
  */
 export function parseSeasonAsset(pathname: string): { key: string; season: SeasonName } | null {

@@ -4,7 +4,7 @@
  * Vite. Crédits de la forêt cohérents : uniquement toggleTaskToday.
  */
 export async function seedState({ entry }) {
-  const core = await import(/* @vite-ignore */ `/a2budget/@fs${entry}`);
+  const core = await import(/* @vite-ignore */ `/a2home/@fs${entry}`);
   const now = new Date();
   const at = (d, h, m = 0) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m);
   let s = core.emptyAppState();
@@ -78,7 +78,7 @@ export async function seedState({ entry }) {
   s = { ...s, focus };
   const v = core.validateAppState(JSON.parse(JSON.stringify(s)));
   if (!v.ok) return { ok: false, reason: v.reason };
-  localStorage.setItem('a2-budget:state:v1', JSON.stringify(s));
-  localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ module: 'maison', forestMotion: 'full', guardianSeen: true, offlineAnnounced: true }));
+  localStorage.setItem('a2home:state:v1', JSON.stringify(s));
+  localStorage.setItem('a2home:ui:v1', JSON.stringify({ module: 'maison', forestMotion: 'full', guardianSeen: true, offlineAnnounced: true }));
   return { ok: true, stage: s.forest.growthStage, creatures: s.forest.unlockedCreatureIds };
 }

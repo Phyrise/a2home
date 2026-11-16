@@ -5,12 +5,12 @@
  * Stratégie injectManifest : le manifest de précache est injecté par
  * vite-plugin-pwa dans `self.__WB_MANIFEST`.
  *
- * - Tous les caches sont préfixés « a2-budget » : ils ne collident jamais
+ * - Tous les caches sont préfixés « a2home » : ils ne collident jamais
  *   avec les autres projets servis depuis la même origine (phyrise.github.io)
  *   et le nettoyage des caches périmés ne touche que les nôtres.
- * - Le service worker est limité au scope /a2budget/ (manifest + scope).
+ * - Le service worker est limité au scope /a2home/ (manifest + scope).
  * - Une mise à jour de l'application ne touche jamais au stockage financier
- *   (localStorage, clé a2-budget:state:v1).
+ *   (localStorage, clé a2home:state:v1).
  */
 import { clientsClaim, setCacheNameDetails, skipWaiting } from 'workbox-core';
 import {
@@ -24,7 +24,7 @@ declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ url: string; revision: string | null }>;
 };
 
-setCacheNameDetails({ prefix: 'a2-budget' });
+setCacheNameDetails({ prefix: 'a2home' });
 
 clientsClaim();
 cleanupOutdatedCaches();
@@ -33,7 +33,7 @@ precacheAndRoute(self.__WB_MANIFEST);
 
 // Repli SPA : toute navigation est servie par l'index précache
 // (l'application n'a pas de routeur ; l'état de vue est en mémoire).
-const fallback = createHandlerBoundToURL('/a2budget/index.html');
+const fallback = createHandlerBoundToURL('/a2home/index.html');
 self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate') {
     event.respondWith(
@@ -45,7 +45,7 @@ self.addEventListener('fetch', (event) => {
 // Peintures portrait des univers (fond fixe sur ordinateur seulement) :
 // hors précache, mises en cache au premier affichage (cache d'abord), en
 // gardant au plus quelques versions (les noms changent à chaque build).
-const PORTRAITS_CACHE = 'a2-budget-portraits';
+const PORTRAITS_CACHE = 'a2home-portraits';
 const PORTRAITS_KEEP = 4;
 const PORTRAIT_RE = /\/assets\/banner-portrait-[\w-]+\.webp$/;
 
@@ -72,7 +72,7 @@ self.addEventListener('fetch', (event) => {
 // à débloquer, hors précache (vite.config.ts). Téléchargées seulement quand
 // le moteur ou le Carnet les affiche (créature rencontrée, lanterne
 // débloquée), puis gardées pour le hors-ligne (cache d'abord).
-const DISCOVERIES_CACHE = 'a2-budget-discoveries';
+const DISCOVERIES_CACHE = 'a2home-discoveries';
 const DISCOVERY_RE =
   /\/assets\/(?:(?:moss-ling|seed-spirit|leaf-sprite|ember-wisp|mushroom-pip|water-drip)-[\w-]+|lantern-(?:yukimi|oribe|kotoji|tachi-carved|ancient-shrine|spirit-light)-(?:lit|unlit)-[\w-]+)\.webp$/;
 
@@ -155,7 +155,14 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(seasonFirst(request, event).catch(() => fetch(request)));
 });
 
+/** Caches d'avant le renommage (a2-budget → a2home) : plus lus, on libère la place. */
+async function purgeLegacyCaches(): Promise<void> {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((key) => key.startsWith('a2-budget')).map((key) => caches.delete(key)));
+}
+
 self.addEventListener('activate', (event) => {
+  event.waitUntil(purgeLegacyCaches().catch(() => undefined));
   event.waitUntil(purgeSeasonCache(caches, new Date()).catch(() => 0));
 });
 

@@ -1,7 +1,7 @@
 /**
  * Mode développeur — les saisons : saison réelle (date) et saison affichée
  * (aperçu), jours avant le changement, et état du cache des peintures de
- * saison (« a2-budget-seasons », hors précache : app/seasonCache.ts). Lecture
+ * saison (« a2home-seasons », hors précache : app/seasonCache.ts). Lecture
  * seule, sauf la purge douce à la demande (la même que celle du service
  * worker) ; rien n'est écrit dans les données.
  */

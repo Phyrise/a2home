@@ -26,9 +26,9 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(webRoot, 'qa', 'coquille-v41');
 mkdirSync(outDir, { recursive: true });
 
-const BASE = `http://127.0.0.1:${port}/a2budget/`;
-const KEY = 'a2-budget:state:v1';
-const UI_KEY = 'a2-budget:ui:v1';
+const BASE = `http://127.0.0.1:${port}/a2home/`;
+const KEY = 'a2home:state:v1';
+const UI_KEY = 'a2home:ui:v1';
 
 writeFileSync(
   join(outDir, 'fixtures.html'),
@@ -63,7 +63,7 @@ async function open(module, extra = {}) {
       localStorage.setItem(uiKey, JSON.stringify({ module: mod, forestMotion: 'still', guardianSeen: true, offlineAnnounced: true }));
       const d = new Date();
       const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-      localStorage.setItem('a2-budget:courses:v1', JSON.stringify({ greetedOn: today }));
+      localStorage.setItem('a2home:courses:v1', JSON.stringify({ greetedOn: today }));
     },
     [KEY, UI_KEY, fixtures.busy, module],
   );

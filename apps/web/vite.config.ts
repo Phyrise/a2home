@@ -6,27 +6,27 @@ import { VitePWA } from 'vite-plugin-pwa';
 const coreEntry = fileURLToPath(new URL('../../packages/core/src/index.ts', import.meta.url));
 
 export default defineConfig({
-  // Page projet GitHub Pages : https://phyrise.github.io/a2budget/
-  base: '/a2budget/',
+  // Page projet GitHub Pages : https://phyrise.github.io/a2home/
+  base: '/a2home/',
   plugins: [
     react(),
     VitePWA({
       registerType: 'prompt',
-      // Service worker custom (src/sw.ts) : préfixe des caches « a2-budget »
-      // et repli SPA dans le sous-chemin /a2budget/.
+      // Service worker custom (src/sw.ts) : préfixe des caches « a2home »
+      // et repli SPA dans le sous-chemin /a2home/.
       strategies: 'injectManifest',
       srcDir: 'src',
       filename: 'sw.ts',
       includeAssets: ['favicon.svg', 'icons/*.png'],
       manifest: {
-        id: '/a2budget/',
+        id: '/a2home/',
         name: 'A² Home',
         short_name: 'Home',
         description: 'Notre quotidien à deux : budget, maison et courses.',
         lang: 'fr',
         dir: 'ltr',
-        start_url: '/a2budget/',
-        scope: '/a2budget/',
+        start_url: '/a2home/',
+        scope: '/a2home/',
         display: 'standalone',
         background_color: '#0b1410',
         theme_color: '#0b1410',
@@ -58,7 +58,7 @@ export default defineConfig({
         // voir sw.ts) — le téléphone ne les télécharge plus à l'installation ;
         // et TOUTES les peintures de saison (assets/season-* : forêt de
         // printemps / automne / hiver, LUT nuit de saison, bandeaux automne /
-        // hiver), servies par le cache d'exécution « a2-budget-seasons » : la
+        // hiver), servies par le cache d'exécution « a2home-seasons » : la
         // saison en cours à la demande et en préchargement discret, la
         // suivante ~14 jours avant (app/seasonPrefetch.ts, app/seasonCache.ts).
         globIgnores: [
@@ -84,7 +84,7 @@ export default defineConfig({
     },
   },
   server: {
-    // Test LAN depuis un téléphone : http://<ip>:5173/a2budget/
+    // Test LAN depuis un téléphone : http://<ip>:5173/a2home/
     host: true,
     port: 5173,
   },

@@ -19,10 +19,10 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreEntry = resolve(webRoot, '../../packages/core/src/index.ts');
 const outDir = join(webRoot, 'qa', 'budget-v4');
 mkdirSync(outDir, { recursive: true });
-const APP = `http://127.0.0.1:${port}/a2budget/`;
+const APP = `http://127.0.0.1:${port}/a2home/`;
 
 async function seedState({ entry }) {
-  const core = await import(/* @vite-ignore */ `/a2budget/@fs${entry}`);
+  const core = await import(/* @vite-ignore */ `/a2home/@fs${entry}`);
   const now = new Date();
   const key = core.currentMonthKey(now);
   const [y, m] = key.split('-').map(Number);
@@ -51,8 +51,8 @@ async function seedState({ entry }) {
   s = { ...s, budget };
   const v = core.validateAppState(JSON.parse(JSON.stringify(s)));
   if (!v.ok) return { ok: false, reason: v.reason };
-  localStorage.setItem('a2-budget:state:v1', JSON.stringify(s));
-  localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ module: 'budget', guardianSeen: true, offlineAnnounced: true }));
+  localStorage.setItem('a2home:state:v1', JSON.stringify(s));
+  localStorage.setItem('a2home:ui:v1', JSON.stringify({ module: 'budget', guardianSeen: true, offlineAnnounced: true }));
   return { ok: true, key };
 }
 

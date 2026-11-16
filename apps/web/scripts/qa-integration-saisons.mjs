@@ -28,7 +28,7 @@ const coreDir = dirname(require.resolve('playwright-core/package.json', { paths:
 const { PNG } = require(join(coreDir, 'lib/utilsBundle'));
 
 const port = Number(process.argv[2] ?? 5185);
-const base = `http://127.0.0.1:${port}/a2budget/`;
+const base = `http://127.0.0.1:${port}/a2home/`;
 const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'qa', 'integration-saisons');
 mkdirSync(outDir, { recursive: true });
 
@@ -57,7 +57,7 @@ const sceneClip = (view) => (view.width < 800 ? { x: 0, y: 0, width: view.width,
 async function newPage(browser, view) {
   const context = await browser.newContext({ viewport: view, deviceScaleFactor: 1 });
   if (process.env.A2_QA_DATE) await context.addInitScript(`(() => { const T = new Date(${JSON.stringify(process.env.A2_QA_DATE)}).getTime(); const D = Date; const off = T - D.now(); globalThis.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + off])); } static now() { return D.now() + off; } }; })();`);
-  await context.addInitScript(() => localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ devMode: true })));
+  await context.addInitScript(() => localStorage.setItem('a2home:ui:v1', JSON.stringify({ devMode: true })));
   const page = await context.newPage();
   const errors = [];
   const seasonReqs = [];

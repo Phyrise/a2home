@@ -21,8 +21,8 @@ const webRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const coreEntry = resolve(webRoot, '../../packages/core/src/index.ts');
 const outDir = join(webRoot, 'qa', 'integration-v31');
 mkdirSync(outDir, { recursive: true });
-const APP = `http://localhost:${port}/a2budget/`;
-const UI_KEY = 'a2-budget:ui:v1';
+const APP = `http://localhost:${port}/a2home/`;
+const UI_KEY = 'a2home:ui:v1';
 
 const failures = [];
 const check = (name, ok, detail = '') => {
@@ -35,7 +35,7 @@ const nbspOk = (text) => !/[^  (\s][:;?!€]/.test(text.replace(/https?:\S+/g
 async function seed(page, module) {
   await page.goto(`${APP}?module=${module}`);
   const r = await page.evaluate(async ({ entry, module, uiKey }) => {
-    const core = await import(/* @vite-ignore */ `/a2budget/@fs${entry}`);
+    const core = await import(/* @vite-ignore */ `/a2home/@fs${entry}`);
     const now = new Date();
     let s = core.emptyAppState();
     const key = core.currentMonthKey(now);
@@ -69,7 +69,7 @@ async function seed(page, module) {
     s = { ...s, groceries: { ...s.groceries, items } };
     const v = core.validateAppState(JSON.parse(JSON.stringify(s)));
     if (!v.ok) return { ok: false, reason: v.reason };
-    localStorage.setItem('a2-budget:state:v1', JSON.stringify(s));
+    localStorage.setItem('a2home:state:v1', JSON.stringify(s));
     localStorage.setItem(uiKey, JSON.stringify({ module, forestMotion: 'still', guardianSeen: true, offlineAnnounced: true }));
     return { ok: true };
   }, { entry: coreEntry, module, uiKey: UI_KEY });
@@ -184,7 +184,7 @@ await shot(page, '09-reglages-taux');
 await page.locator('#shared-base-rate').focus();
 await page.keyboard.press('ArrowRight');
 await page.waitForTimeout(500);
-const rates = await page.evaluate(() => JSON.parse(localStorage.getItem('a2-budget:state:v1')).budget.settings);
+const rates = await page.evaluate(() => JSON.parse(localStorage.getItem('a2home:state:v1')).budget.settings);
 check('curseur : écrit pour les deux', rates.personA.baseRateBps === rates.personB.baseRateBps && rates.personA.baseRateBps === 4100, [rates.personA.baseRateBps, rates.personB.baseRateBps]);
 check('section Préférences (sons)', (await page.getByRole('switch', { name: /Petits sons/ }).count()) + (await page.getByLabel(/Petits sons/).count()) > 0);
 check('interrupteur pause', (await page.locator('#home-pause').count()) === 1);

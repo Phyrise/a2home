@@ -9,7 +9,7 @@
  *   est relue au démarrage pendant que l'app s'affiche déjà ; un compte hors
  *   liste blanche est déconnecté et ramené à l'accueil avec un mot doux ; le
  *   foyer `a2home` est créé au premier passage d'un membre.
- * - Les données locales (`a2-budget:state:v1`) ne sont jamais touchées ici.
+ * - Les données locales (`a2home:state:v1`) ne sont jamais touchées ici.
  */
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from 'react';
 import { FIREBASE_EMULATORS, FIREBASE_ENABLED } from '../sync/firebase/config';

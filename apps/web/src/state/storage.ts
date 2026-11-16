@@ -34,7 +34,7 @@ export interface StorageAdapter {
  * la même origine : le préfixe évite les collisions, il ne constitue pas une
  * isolation de sécurité.
  */
-export const STORAGE_KEY = 'a2-budget:state:v1';
+export const STORAGE_KEY = 'a2home:state:v1';
 
 /**
  * Copie brute des données d'avant V3.1 (salaire + compléments). Écrite une
@@ -43,7 +43,7 @@ export const STORAGE_KEY = 'a2-budget:state:v1';
  * déploiement, onglet resté ouvert) ignore les compléments et pourrait les
  * perdre. Restauration manuelle : copier cette valeur dans STORAGE_KEY.
  */
-export const BACKUP_PRE_V31_KEY = 'a2-budget:backup-pre-v31';
+export const BACKUP_PRE_V31_KEY = 'a2home:backup-pre-v31';
 
 /** Vrai si des mois du budget n'ont pas encore de compléments (ancien format). */
 export function isPreV31(parsed: unknown): boolean {

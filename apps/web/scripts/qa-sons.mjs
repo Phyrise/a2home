@@ -93,8 +93,8 @@ createRoot(document.getElementById('root')!).render(<StrictMode><AppProvider><Sh
 `,
 );
 
-const KEY = 'a2-budget:state:v1';
-const url = `http://localhost:${port}/a2budget/qa/sons/harness.html`;
+const KEY = 'a2home:state:v1';
+const url = `http://localhost:${port}/a2home/qa/sons/harness.html`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 420, height: 520 } });
 const errors = [];
@@ -135,7 +135,7 @@ const seed = await page.evaluate(() => {
 });
 check('état réaliste valide (validateAppState)', seed.valid, seed);
 check('historique : 9 soins, série de 9', seed.care === 9 && seed.streak === 9, seed);
-await page.evaluate(([k, s]) => { localStorage.setItem(k, JSON.stringify(s)); localStorage.removeItem('a2-budget:sound:v1'); }, [KEY, seed.app]);
+await page.evaluate(([k, s]) => { localStorage.setItem(k, JSON.stringify(s)); localStorage.removeItem('a2home:sound:v1'); }, [KEY, seed.app]);
 await page.reload();
 await ready();
 await settle(700);
@@ -177,7 +177,7 @@ check('courses / budget : aucun son', (await take()).length === 0);
 // Préférence coupée par l'interrupteur (stockée dans sa clé dédiée).
 await page.getByRole('switch', { name: 'Petits sons' }).click();
 await settle();
-const pref = await page.evaluate(() => localStorage.getItem('a2-budget:sound:v1'));
+const pref = await page.evaluate(() => localStorage.getItem('a2home:sound:v1'));
 check('interrupteur : préférence enregistrée', pref === '{"enabled":false}', pref);
 heard = await toggle('t-c');
 check('sons coupés : rien', heard.length === 0, heard);

@@ -1,3 +1,5 @@
+// En premier : renomme les clés locales a2-budget:* → a2home:* avant toute lecture du stockage.
+import './state/legacyKeys';
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AccountProvider } from './account/AccountContext';

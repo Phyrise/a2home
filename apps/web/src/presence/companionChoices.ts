@@ -12,7 +12,7 @@
  *   est ouvert ; en attendant (chargement, hors ligne avant le SDK), il est
  *   gardé, copie locale comprise, et part à l'ouverture. Le SDK garde
  *   ensuite l'écriture hors ligne jusqu'au retour du réseau.
- * - Copie locale `a2-budget:companions:v1` : premier affichage juste après
+ * - Copie locale `a2home:companions:v1` : premier affichage juste après
  *   un rechargement, avant la lecture des fiches. Confort seulement : la
  *   fiche du serveur fait foi.
  * - Invité : rien de tout cela (ui/companions.ts ne lit ce module qu'en
@@ -21,7 +21,7 @@
 import { isCompanionId, type CompanionId } from '@a2/core';
 import type { MemberRole } from '../sync/allowlist';
 
-export const COMPANIONS_KEY = 'a2-budget:companions:v1';
+export const COMPANIONS_KEY = 'a2home:companions:v1';
 
 export type CompanionChoices = Readonly<Partial<Record<MemberRole, CompanionId>>>;
 

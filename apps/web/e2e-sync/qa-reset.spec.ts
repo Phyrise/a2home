@@ -50,8 +50,8 @@ async function readLetter(page: Page, note: string) {
 /** Mode développeur (préférence d'interface), puis l'app rouverte. */
 async function devMode(page: Page) {
   await page.evaluate(() => {
-    const ui = JSON.parse(localStorage.getItem('a2-budget:ui:v1') ?? '{}') as Record<string, unknown>;
-    localStorage.setItem('a2-budget:ui:v1', JSON.stringify({ ...ui, devMode: true }));
+    const ui = JSON.parse(localStorage.getItem('a2home:ui:v1') ?? '{}') as Record<string, unknown>;
+    localStorage.setItem('a2home:ui:v1', JSON.stringify({ ...ui, devMode: true }));
   });
   await page.reload();
   await expect(syncIndicator(page)).toHaveAttribute('title', 'À jour', SYNC_READY);
@@ -77,7 +77,7 @@ test('remise à zéro : les deux téléphones repartent de zéro, rien ne revien
   await readLetter(ac.page, 'Avant');
   await expect.poll(async () => (await readDoc(`${HOME}/memberState/b`))?.circleSeen).toBeTruthy();
   // Un vieux bocal local chez AC : il ne doit jamais revenir au serveur.
-  await ac.page.evaluate(() => localStorage.setItem('a2-budget:play:v1', JSON.stringify({ v: 1, jar: 60, caught: 9, golden: 2 })));
+  await ac.page.evaluate(() => localStorage.setItem('a2home:play:v1', JSON.stringify({ v: 1, jar: 60, caught: 9, golden: 2 })));
 
   // AL remet tout à zéro.
   await devMode(al.page);
@@ -93,7 +93,7 @@ test('remise à zéro : les deux téléphones repartent de zéro, rien ne revien
   expect(Object.keys(await listDocs(`${HOME}/tasks`))).toEqual([]);
   expect(Object.keys(await listDocs(`${HOME}/circles`))).toEqual([]);
   expect(await readDoc(`${HOME}/memberState/a`)).toMatchObject({ uid: expect.any(String) }); // appartenance gardée
-  expect(await ac.page.evaluate(() => localStorage.getItem('a2-budget:play:v1'))).toBeNull();
+  expect(await ac.page.evaluate(() => localStorage.getItem('a2home:play:v1'))).toBeNull();
 
   // Rechargés : toujours vides, rien n'est renvoyé.
   for (const p of [al.page, ac.page]) {
