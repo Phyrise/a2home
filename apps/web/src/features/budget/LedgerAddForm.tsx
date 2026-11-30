@@ -4,30 +4,36 @@
  * Entrée dans le libellé ouvre le pavé ; libellé vide refusé ; 0 € accepté.
  */
 import { useRef, useState } from 'react';
+import type { ExpensePayer } from '@a2/core';
 import { AmountField, Button, TextField, type AmountFieldHandle } from '../../ui';
+import { ExpensePayerField, type PayerNames } from './ExpensePayerField';
 
 export function LedgerAddForm({
   idPrefix,
   monthLabel,
+  names,
   onAdd,
   onClose,
 }: {
   idPrefix: string;
   monthLabel: string;
-  onAdd: (label: string, cents: number) => void;
+  names: PayerNames;
+  onAdd: (label: string, cents: number, payer: ExpensePayer) => void;
   onClose: () => void;
 }) {
   const [label, setLabel] = useState('');
   const [cents, setCents] = useState(0);
+  const [payer, setPayer] = useState<ExpensePayer>('common');
   const labelRef = useRef<HTMLInputElement>(null);
   const amountRef = useRef<AmountFieldHandle>(null);
   const canAdd = label.trim() !== '';
 
   const submit = () => {
     if (!canAdd) return;
-    onAdd(label.trim(), cents);
+    onAdd(label.trim(), cents, payer);
     setLabel('');
     setCents(0);
+    setPayer('common');
     labelRef.current?.focus();
   };
 
@@ -72,6 +78,7 @@ export function LedgerAddForm({
         size="md"
         className="paybook-add__amount"
       />
+      <ExpensePayerField id={`${idPrefix}-add-payer`} names={names} value={payer} onChange={setPayer} />
       <div className="paybook-add__actions">
         <Button variant="ghost" onClick={onClose}>
           Fermer

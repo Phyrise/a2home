@@ -238,13 +238,15 @@ export function SettingsSheetContent() {
           <ExpenseEditorList
             idPrefix="rec"
             expenses={settings.recurringExpenses}
+            names={settings}
             onRename={(id, label) => updateRecurringExpense(id, { label })}
             onAmount={(id, cents) => updateRecurringExpense(id, { amountCents: cents })}
+            onPayer={(id, payer) => updateRecurringExpense(id, { payer })}
             onRemove={removeRecurringExpense}
           />
         )}
         {adding ? (
-          <ExpenseAddForm idPrefix="rec" onAdd={addRecurringExpense} onClose={() => setAdding(false)} />
+          <ExpenseAddForm idPrefix="rec" names={settings} onAdd={addRecurringExpense} onClose={() => setAdding(false)} />
         ) : (
           <Button variant="ghost" icon="plus" size="sm" className="settings__add" onClick={() => setAdding(true)}>
             Ajouter une dépense récurrente

@@ -110,14 +110,17 @@ restent en **centimes exacts** ; les montants saisis sont des euros entiers
 
 ### Paiements du mois (`payments.ts`, `MonthRecord.paid?`)
 
-`paid?: { transferA?: boolean; transferB?: boolean; expenses?: Record<expenseId, boolean> }`.
+`paid` contient les cases `transferA` / `transferB`, les montants signés
+facultatifs `transferACents` / `transferBCents` et les cases des dépenses.
 
 - Cases à cocher remises à zéro chaque mois : `createMonthRecord` ne copie
   jamais `paid` (un nouveau mois naît sans rien de coché).
-- `setTransferPaid(month, 'A' | 'B', paid)`, `setExpensePaid(month,
-  expenseId, paid)` : pures ; représentation minimale (seul `true` est
-  écrit ; `paid` disparaît quand rien n'est coché) ; sans changement ou
-  dépense inconnue du mois → même référence.
+- `settleTransfer(month, person, displayedCents)` confirme le montant affiché
+  et conserve le cumul signé. Si le montant a changé entre l'affichage et
+  le clic, la confirmation est ignorée. `setTransferPaid(month, person, false)`
+  retire ce cumul. `setExpensePaid` coche la dépense indépendamment du payeur.
+- Les anciennes cases sans montant reprennent la contribution brute arrondie
+  qui était affichée. Une correction des revenus ou des taux fige cette estimation.
 - `isTransferPaid`, `isExpensePaid` (clés héritées jamais lues), `paidTotals(month,
   { aCents, bCents })` → `{ transfersCents, expensesCents }`.
 - Nettoyage : `prunePaidExpenses(month)` retire les cases des dépenses
@@ -137,22 +140,26 @@ permis, |v| ≤ `MAX_AMOUNT_CENTS`).
 
 Fonctions pures ; `source` = `appState.budget` (`{ months, balance? }`) :
 
-Montants affichés = mouvements du compte (`monthFlows.ts`) :
-`monthFlows(m)` → `{ transferACents, transferBCents, transfersTotalCents,
-expenseCents: { [id]: cents }, expensesTotalCents, netCents }` : virements
-arrondis ensemble (`roundEurosConsistent`, ce que chacun vire vraiment),
-dépenses par `splitRounded` (Σ lignes = total affiché). `paidFlows(m)` :
-virements et dépenses cochés, avec ces mêmes montants. Cocher une ligne fait
-donc bouger « en ce moment » exactement du montant affiché sur la ligne.
+`Expense.payer` est facultatif. `A` et `B` désignent les comptes personnels.
+`common` est le compte commun, également utilisé si le champ est absent.
+Le payeur est copié des dépenses récurrentes à la création du mois.
+
+`monthFlows(m)` arrondit ensemble les contributions et, séparément, les
+dépenses (`splitRounded`). Il déduit les dépenses attribuées à chaque compte
+personnel, payées ou prévues, de la contribution de cette personne. Un
+virement net négatif est un remboursement depuis le compte commun. Le
+montant à ajuster est le virement net prévu moins le cumul des mouvements
+déjà enregistrés. `paidFlows(m)` totalise les virements enregistrés et les
+dépenses cochées qui débitent le compte commun.
 
 ```
 monthNetCents(m)                 = monthFlows(m).netCents (euros entiers)
 openingBalance(src, K)           = C.balanceCents + Σ net(M), C.monthKey ≤ M < K
                                    (C = dernière correction ≤ K ; sans correction :
                                     0 au premier mois connu, Σ net(M) pour M < K)
-currentBalanceEstimate(src, K)   = openingBalance + virements cochés − dépenses cochées
+currentBalanceEstimate(src, K)   = openingBalance + virements signés enregistrés − dépenses communes débitées
 endOfMonthProjection(src, K)     = openingBalance + net(K)
-openingFromCurrentBalance(src, K, réel) = réel − (virements cochés − dépenses cochées)
+openingFromCurrentBalance(src, K, réel) = réel − (virements signés enregistrés − dépenses communes débitées)
 ```
 
 - Un mois absent de la liste compte pour 0 ; mois inconnu → ouverture. Une

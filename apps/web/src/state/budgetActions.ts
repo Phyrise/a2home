@@ -13,6 +13,7 @@
 import { useCallback, useMemo } from 'react';
 import {
   eurosToCents,
+  monthFlows,
   openingFromCurrentBalance,
   recordBalanceCorrection as coreRecordBalanceCorrection,
   removeBalanceCorrection as coreRemoveBalanceCorrection,
@@ -20,6 +21,7 @@ import {
   type BalanceCorrection,
   type Expense,
   selectLantern as coreSelectLantern,
+  settleTransfer,
   setExpensePaid as coreSetExpensePaid,
   setTransferPaid as coreSetTransferPaid,
   type AppState,
@@ -30,8 +32,8 @@ import { newId } from './ids';
 import { mapMonthOrCreate } from './budgetMonths';
 
 export interface BudgetActions {
-  /** Coche / décoche « virement d'AL (A) / d'AC (B) fait » pour ce mois. false si rien n'a changé. */
-  setTransferPaid: (monthKey: string, person: 'A' | 'B', paid: boolean) => boolean;
+  /** Confirme le montant affiché ou retire les virements cochés de la personne. */
+  setTransferPaid: (monthKey: string, person: 'A' | 'B', paid: boolean, displayedCents: number) => boolean;
   /** Coche / décoche « dépense payée » pour ce mois. false si dépense inconnue ou rien n'a changé. */
   setExpensePaid: (monthKey: string, expenseId: string, paid: boolean) => boolean;
   /**
@@ -73,9 +75,13 @@ function mapBudgetMonth(
 
 export function useBudgetActions(transact: Transact): BudgetActions {
   const setTransferPaid = useCallback(
-    (monthKey: string, person: 'A' | 'B', paid: boolean): boolean =>
+    (monthKey: string, person: 'A' | 'B', paid: boolean, displayedCents: number): boolean =>
       transact((s) => {
-        const next = mapBudgetMonth(s, monthKey, (m) => coreSetTransferPaid(m, person, paid));
+        const next = mapBudgetMonth(s, monthKey, (m) => {
+          if (paid) return settleTransfer(m, person, displayedCents);
+          if (displayedCents !== monthFlows(m).transfers[person].recordedCents) return m;
+          return coreSetTransferPaid(m, person, false);
+        });
         return { state: next, result: next !== s };
       }, false),
     [transact],

@@ -187,6 +187,27 @@
   color: var(--fog-500);
 }
 
+.expense-payer {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.expense-payer .field__input {
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.expense-row .expense-payer {
+  grid-column-end: -2;
+  margin-bottom: 4px;
+}
+
 .expenses__add {
   margin-top: 14px;
 }

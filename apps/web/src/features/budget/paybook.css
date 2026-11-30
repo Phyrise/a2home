@@ -158,6 +158,16 @@
   grid-column: 3;
 }
 
+.paybook-row--transfer .paybook-row__label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.paybook-row--expense .expense-payer {
+  grid-column: 2 / -1;
+  margin: 0 10px 8px 0;
+}
+
 .paybook-row__amount .amount-field__button {
   transition:
     color var(--dur-base) var(--ease-soft),

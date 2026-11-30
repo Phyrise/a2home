@@ -11,7 +11,7 @@ import {
   type BalanceSource,
 } from './accountBalance.js';
 import { formatEuros } from './euros.js';
-import { monthFlows } from './monthFlows.js';
+import { monthFlows, paidFlows, preserveTransferAmounts, settleTransfer } from './monthFlows.js';
 import { setExpensePaid, setTransferPaid } from './payments.js';
 import { createMonthRecord, defaultSettings, ensureMonth, emptyState } from './state.js';
 import type { MonthRecord } from './types.js';
@@ -64,6 +64,44 @@ describe('mouvements affichés du mois (monthFlows)', () => {
     for (const id of ['e1', 'e2', 'e3']) m = setExpensePaid(m, id, true);
     const src = { months: [m] };
     expect(currentBalanceEstimate(src, '2026-10')).toBe(endOfMonthProjection(src, '2026-10'));
+  });
+
+  it('déduit les dépenses personnelles une seule fois et traite un remboursement comme un débit', () => {
+    let m = createMonthRecord('2026-10', defaultSettings());
+    m = { ...m, expenses: m.expenses.map((e) => e.id === 'rent' ? { ...e, payer: 'B' } : e) };
+    const flows = monthFlows(m);
+    expect(flows.transfers.B).toEqual({ targetCents: -10_000, recordedCents: 0, remainingCents: -10_000, personalExpenseCents: 130_000 });
+    expect(flows.commonExpensesCents).toBe(54_500);
+    expect(flows.netCents).toBe(23_500);
+
+    m = setExpensePaid(m, 'rent', true);
+    expect(paidFlows(m)).toEqual({ transfersCents: 0, expensesCents: 0 });
+    m = settleTransfer(m, 'B', -10_000);
+    expect(currentBalanceEstimate({ months: [m] }, m.monthKey)).toBe(-10_000);
+    m = settleTransfer(m, 'A', 88_000);
+    for (const expense of m.expenses) m = setExpensePaid(m, expense.id, true);
+    expect(currentBalanceEstimate({ months: [m] }, m.monthKey)).toBe(flows.netCents);
+  });
+
+  it('garde le mouvement coché puis propose un ajustement signé après une modification', () => {
+    const m = createMonthRecord('2026-10', defaultSettings());
+    for (const paid of [setTransferPaid(m, 'B', true), settleTransfer(m, 'B', 120_000)]) {
+      const updated: MonthRecord = { ...paid, expenses: [{ id: 'rent', label: 'Loyer', payer: 'B', amountCents: 130_000 }] };
+      expect(paidFlows(updated).transfersCents).toBe(120_000);
+      expect(monthFlows(updated).transfers.B.remainingCents).toBe(-130_000);
+      expect(settleTransfer(updated, 'B', -10_000)).toBe(updated);
+      const reconciled = settleTransfer(updated, 'B', -130_000);
+      expect(paidFlows(reconciled).transfersCents).toBe(-10_000);
+      expect(monthFlows(reconciled).transfers.B.remainingCents).toBe(0);
+      expect(settleTransfer(reconciled, 'B', -130_000)).toBe(reconciled);
+      expect(paidFlows(setTransferPaid(reconciled, 'B', false)).transfersCents).toBe(0);
+    }
+  });
+
+  it('estime l’ancien virement d’après le salaire avant sa correction', () => {
+    const m = setTransferPaid(oddMonth(), 'A', true);
+    const updated = preserveTransferAmounts(m, { ...m, salaryACents: 160_000 });
+    expect(monthFlows(updated).transfers.A).toMatchObject({ recordedCents: 60_100, remainingCents: 3_900 });
   });
 
   it('une correction héritée avec centimes est lue à l’euro', () => {

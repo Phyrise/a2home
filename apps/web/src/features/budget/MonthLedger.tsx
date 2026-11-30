@@ -11,12 +11,13 @@
  */
 import type { MonthFlows, MonthRecord } from '@a2/core';
 import { formatEuros, isExpensePaid, isTransferPaid, monthKeyToLabel } from '@a2/core';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useApp } from '../../state/store';
 import { AmountField, Button, Checkbox, IconButton, InlineTextField, NBSP, cx, fr, useToast } from '../../ui';
 import { expenseShortcuts, type ShortcutSource } from './amountShortcuts';
 import { Konpeito, SusuwatariEmpty } from './chihiro/Susuwatari';
 import type { Feeding } from './chihiro/feeding';
+import { ExpensePayerField } from './ExpensePayerField';
 import { LedgerAddForm } from './LedgerAddForm';
 import { paymentProgress } from './paymentItems';
 import './payments.css';
@@ -24,6 +25,31 @@ import './paybook.css';
 
 function of(name: string): string {
   return /^[aeiouyhâàéèêîïôûAEIOUYHÂÀÉÈÊÎÏÔÛ]/u.test(name) ? `d’${name}` : `de${NBSP}${name}`;
+}
+
+function TransferRow({ label, checkLabel, tone, cents, paid, onToggle, adjustment = false, describedBy }: {
+  label: string;
+  checkLabel: string;
+  tone: 'a' | 'b';
+  cents: number;
+  paid: boolean;
+  onToggle: (origin: { x: number; y: number }) => void;
+  adjustment?: boolean;
+  describedBy?: string;
+}) {
+  return (
+    <li
+      className={cx('paybook-row', 'paybook-row--transfer', `paybook-row--${tone}`, paid && 'is-paid')}
+      data-testid={adjustment ? `pay-adjustment-${tone}` : `pay-transfer-${tone}`}
+    >
+      <Checkbox checked={paid} label={checkLabel} tone={tone} size="sm" onToggle={onToggle} describedBy={describedBy} />
+      <span className="paybook-row__name">
+        <span className="paybook-row__dot" aria-hidden="true" />
+        <span className="paybook-row__label">{label}</span>
+      </span>
+      <span className="paybook-row__amount paybook-row__amount--static amount" id={describedBy}>{formatEuros(Math.abs(cents))}</span>
+    </li>
+  );
 }
 
 export function MonthLedger({
@@ -38,12 +64,12 @@ export function MonthLedger({
   feed: Feeding['feed'];
   source: ShortcutSource;
 }) {
-  const { setTransferPaid, setExpensePaid, renameExpense, setExpenseAmount, removeExpense, addExpense, restoreExpense } = useApp();
+  const { setTransferPaid, setExpensePaid, renameExpense, setExpenseAmount, setExpensePayer, removeExpense, addExpense, restoreExpense } = useApp();
   const toast = useToast();
   const [adding, setAdding] = useState(false);
   const key = month.monthKey;
   const monthLabel = monthKeyToLabel(key);
-  const { done, total } = paymentProgress(month);
+  const { done, total } = paymentProgress(month, flows);
   const allDone = total > 0 && done === total;
 
   const toggle = (kind: 'transfer' | 'expense', write: (paid: boolean) => boolean, paid: boolean, origin: { x: number; y: number }) => {
@@ -66,8 +92,8 @@ export function MonthLedger({
   };
 
   const transfers = [
-    { who: 'A' as const, tone: 'a' as const, name: month.personA.name, cents: flows.transferACents },
-    { who: 'B' as const, tone: 'b' as const, name: month.personB.name, cents: flows.transferBCents },
+    { who: 'A' as const, tone: 'a' as const, name: month.personA.name, flow: flows.transfers.A },
+    { who: 'B' as const, tone: 'b' as const, name: month.personB.name, flow: flows.transfers.B },
   ];
 
   return (
@@ -90,31 +116,43 @@ export function MonthLedger({
         </span>
       </div>
 
-      <ul className="paybook-list" aria-label="Virements au compte commun">
-        {transfers.map((t) => {
-          const paid = isTransferPaid(month, t.who);
-          return (
-            <li
-              key={t.who}
-              className={cx('paybook-row', 'paybook-row--transfer', `paybook-row--${t.tone}`, paid && 'is-paid')}
-              data-testid={`pay-transfer-${t.tone}`}
-            >
-              <Checkbox
-                checked={paid}
-                label={`Virement ${of(t.name)} fait`}
-                tone={t.tone}
-                size="sm"
-                onToggle={(origin) => toggle('transfer', (p) => setTransferPaid(key, t.who, p), paid, origin)}
-              />
-              <span className="paybook-row__name">
-                <span className="paybook-row__dot" aria-hidden="true" />
-                <span className="paybook-row__label">Virement {of(t.name)}</span>
-              </span>
-              <span className="paybook-row__amount paybook-row__amount--static amount">{formatEuros(t.cents)}</span>
-            </li>
-          );
-        })}
-      </ul>
+      {transfers.some((t) => t.flow.targetCents !== 0 || isTransferPaid(month, t.who)) && (
+        <ul className="paybook-list" aria-label="Virements avec le compte commun">
+          {transfers.map((t) => {
+            const paid = isTransferPaid(month, t.who);
+            const cents = paid ? t.flow.recordedCents : t.flow.targetCents;
+            if (!paid && cents === 0) return null;
+            const label = cents < 0 ? `Remboursement à ${t.name}` : `Virement ${of(t.name)}`;
+            const remaining = t.flow.remainingCents;
+            const adjustmentLabel = remaining < 0 ? `À rembourser à ${t.name}` : `Complément à verser par ${t.name}`;
+            return (
+              <Fragment key={t.who}>
+                <TransferRow
+                  label={cents === 0 ? `Virements ${of(t.name)} enregistrés` : label}
+                  checkLabel={cents < 0 ? `${label} reçu` : `${label} fait`}
+                  tone={t.tone}
+                  cents={cents}
+                  paid={paid}
+                  describedBy={`transfer-${key}-${t.tone}-amount`}
+                  onToggle={(origin) => toggle('transfer', (p) => setTransferPaid(key, t.who, p, cents), paid, origin)}
+                />
+                {paid && remaining !== 0 && (
+                  <TransferRow
+                    label={adjustmentLabel}
+                    checkLabel={`Ajustement ${of(t.name)} ${remaining < 0 ? 'reçu' : 'versé'}`}
+                    tone={t.tone}
+                    cents={remaining}
+                    paid={false}
+                    adjustment
+                    describedBy={`transfer-${key}-${t.tone}-adjustment`}
+                    onToggle={(origin) => toggle('transfer', (p) => setTransferPaid(key, t.who, p, remaining), false, origin)}
+                  />
+                )}
+              </Fragment>
+            );
+          })}
+        </ul>
+      )}
 
       {month.expenses.length === 0 ? (
         <SusuwatariEmpty title="Aucune dépense ce mois-ci">
@@ -160,6 +198,7 @@ export function MonthLedger({
                   className="paybook-row__amount"
                 />
                 <IconButton icon="close" label={`Retirer ${e.label}`} variant="ghost" className="paybook-row__remove" onClick={() => remove(e.id)} />
+                <ExpensePayerField id={`m-${key}-${e.id}-payer`} expenseLabel={e.label} names={month} value={e.payer ?? 'common'} onChange={(payer) => setExpensePayer(key, e.id, payer)} />
               </li>
             );
           })}
@@ -170,7 +209,8 @@ export function MonthLedger({
         <LedgerAddForm
           idPrefix={`m-${key}`}
           monthLabel={monthLabel}
-          onAdd={(label, cents) => addExpense(key, label, cents)}
+          names={month}
+          onAdd={(label, cents, payer) => addExpense(key, label, cents, payer)}
           onClose={() => setAdding(false)}
         />
       ) : (

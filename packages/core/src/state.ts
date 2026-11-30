@@ -7,7 +7,7 @@ import { MAX_AMOUNT_CENTS, MAX_RATE_BPS } from './amounts.js';
 import { isCompanionId } from './companions.js';
 import { normalizeMonthIncome, sharedRates } from './income.js';
 import { currentMonthKey, isValidMonthKey } from './months.js';
-import { prunePaidExpenses } from './payments.js';
+import { isExpensePayer, isTransferCents, prunePaidExpenses } from './payments.js';
 import type {
   Expense,
   MonthPaid,
@@ -227,7 +227,12 @@ function validateExpense(value: unknown): Ok<Expense> | Fail {
   }
   if (typeof value.label !== 'string') return { ok: false, reason: 'expense-invalid-label' };
   if (!isAmountCents(value.amountCents)) return { ok: false, reason: 'expense-invalid-amount' };
-  return { ok: true, state: { id: value.id, label: value.label, amountCents: value.amountCents } };
+  const expense: Expense = { id: value.id, label: value.label, amountCents: value.amountCents };
+  if (value.payer !== undefined && value.payer !== null) {
+    if (!isExpensePayer(value.payer)) return { ok: false, reason: 'expense-invalid-payer' };
+    expense.payer = value.payer;
+  }
+  return { ok: true, state: expense };
 }
 
 function validateExpenseList(
@@ -291,11 +296,17 @@ function validatePaid(value: unknown, expenses: Expense[]): Ok<MonthPaid | undef
     if (value[key] === undefined) continue;
     if (typeof value[key] !== 'boolean') return { ok: false, reason: 'month-invalid-paid' };
     out[key] = value[key];
+    const amountKey = `${key}Cents` as const;
+    if (out[key] && value[amountKey] !== undefined) {
+      const cents = value[amountKey];
+      if (!isTransferCents(cents)) return { ok: false, reason: 'month-invalid-paid' };
+      out[amountKey] = cents;
+    }
   }
   if (value.expenses !== undefined) {
     if (!isPlainObject(value.expenses)) return { ok: false, reason: 'month-invalid-paid' };
     const ids = new Set(expenses.map((e) => e.id));
-    const kept: Record<string, boolean> = {};
+    const kept: Record<string, boolean> = Object.create(null);
     for (const [id, flag] of Object.entries(value.expenses)) {
       if (typeof flag !== 'boolean') return { ok: false, reason: 'month-invalid-paid' };
       if (ids.has(id)) kept[id] = flag;

@@ -16,6 +16,7 @@
 
 import { assertRateBps } from './calculations.js';
 import { setSharedRates, sharedRates } from './income.js';
+import { preserveTransferAmounts } from './monthFlows.js';
 import { compareMonthKeys, isValidMonthKey } from './months.js';
 import type { MonthRecord, PersistedState, PersonSettings } from './types.js';
 
@@ -57,7 +58,7 @@ export function applySharedRates<S extends BudgetRules>(
   const months = state.months.map((m) => {
     if (!isOpen(m, fromMonthKey) || aligned(m)) return m;
     monthsChanged = true;
-    return setSharedRates(m, baseRateBps, variableRateBps);
+    return preserveTransferAmounts(m, setSharedRates(m, baseRateBps, variableRateBps));
   });
   if (settings === state.settings && !monthsChanged) return state;
   return { ...state, settings, months: monthsChanged ? months : state.months };
