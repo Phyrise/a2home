@@ -35,12 +35,17 @@ export interface PersonSettings {
   companion?: CompanionId;
 }
 
+/** Compte prévu pour régler une dépense commune. */
+export type ExpensePayer = 'common' | 'A' | 'B';
+
 /** Une dépense commune. */
 export interface Expense {
   /** Identifiant stable, unique dans la liste qui contient la dépense. */
   id: string;
   label: string;
   amountCents: number;
+  /** Absent dans les anciens budgets, où toutes les dépenses étaient communes. */
+  payer?: ExpensePayer;
 }
 
 /**
@@ -91,10 +96,13 @@ export interface MonthRecord {
 
 /** V4 — paiements cochés d'un mois (voir payments.ts). */
 export interface MonthPaid {
-  /** Virement de la personne A sur le compte commun fait. */
+  /** Virement entre A et le compte commun enregistré. */
   transferA?: boolean;
-  /** Virement de la personne B fait. */
+  /** Virement entre B et le compte commun enregistré. */
   transferB?: boolean;
+  /** Montants nets déjà virés, signés (négatif = remboursement). */
+  transferACents?: number;
+  transferBCents?: number;
   /** Dépenses payées : id de dépense du mois → coché. */
   expenses?: Record<string, boolean>;
 }

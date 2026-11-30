@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createTask, removeGroceryItem, updateGroceryItem, updateTask, type AppState, type MonthRecord } from '@a2/core';
+import { createTask, monthFlows, removeGroceryItem, settleTransfer, updateGroceryItem, updateTask, type AppState, type MonthRecord } from '@a2/core';
 import { SyncEngine } from './engine';
 import { MemoryServer, MemoryTransport } from './memoryTransport';
 import { migrationOps } from './migration';
@@ -222,6 +222,21 @@ describe('deux téléphones, un foyer', () => {
       expect(m.paid).toEqual({ transferA: true, transferB: true, expenses: { rent: true } });
     }
     expect(results[0]!.a.state).toEqual(results[1]!.b.state);
+  });
+
+  it('budget : un changement de payeur hors ligne laisse le virement enregistré et calcule l’ajustement', () => {
+    for (const order of [['a', 'b'], ['b', 'a']] as Role[][]) {
+      const h = offlineScenario(order, () => {}, (x) => {
+        x.a.act((s) => mapMonth(s, '2026-10', (m) => settleTransfer(m, 'A', 92_400)));
+        x.b.act((s) => mapMonth(s, '2026-10', (m) => ({
+          ...m,
+          expenses: m.expenses.map((e) => e.id === 'rent' ? { ...e, payer: 'A' } : e),
+        })));
+      });
+      const transfer = monthFlows(month(h.a.state, '2026-10')).transfers.A;
+      expect(transfer).toMatchObject({ recordedCents: 92_400, targetCents: -37_600, remainingCents: -130_000 });
+      expect(h.a.state.budget).toEqual(h.b.state.budget);
+    }
   });
 
   it('courses : les deux ajoutent hors ligne → tout est là, dans le même ordre partout', () => {

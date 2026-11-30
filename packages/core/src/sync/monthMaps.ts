@@ -4,8 +4,8 @@
  * Un tableau est remplacé en bloc par une écriture : si AL change le loyer
  * pendant qu'AC ajoute une dépense, l'un effacerait l'autre. Les dépenses
  * (du mois et récurrentes) deviennent donc des maps `{ [id]: { label,
- * amountCents, order } }` et les paiements une map `{ transferA, transferB,
- * expenses: { [id]: booléen } }` : chacun n'écrit que ses champs.
+ * amountCents, order, payer? } }`. Les cases de paiement et les montants
+ * enregistrés sont des champs distincts de `paid`.
  *
  * Relecture tolérante : une entrée incomplète (dépense supprimée par l'un,
  * modifiée en même temps par l'autre : seul le champ modifié subsiste) est
@@ -15,13 +15,12 @@
  */
 
 import { isPlainObject } from '../home/validationHelpers.js';
+import { isExpensePayer, isTransferCents } from '../payments.js';
 import type { Expense, MonthPaid, MonthRecord, Settings } from '../types.js';
 import { allocateOrders, sortByOrder } from './order.js';
 
 /** Une dépense dans une map (l'id est la clé). */
-export interface ExpenseEntry {
-  label: string;
-  amountCents: number;
+export interface ExpenseEntry extends Omit<Expense, 'id'> {
   order: number;
 }
 
@@ -52,9 +51,9 @@ function knownRank(map: unknown, id: string): number | undefined {
  */
 export function expensesToMap(list: readonly Expense[], known?: unknown): ExpenseMap {
   const orders = allocateOrders(list.map((e) => e.id), (id) => knownRank(known, id));
-  const map: ExpenseMap = {};
-  list.forEach((e, i) => {
-    map[e.id] = { label: e.label, amountCents: e.amountCents, order: orders[i]! };
+  const map: ExpenseMap = Object.create(null);
+  list.forEach(({ id, label, amountCents, payer }, i) => {
+    map[id] = { label, amountCents, order: orders[i]!, ...(payer === undefined ? {} : { payer }) };
   });
   return map;
 }
@@ -62,24 +61,31 @@ export function expensesToMap(list: readonly Expense[], known?: unknown): Expens
 /** Map → liste triée par `(order, id)` ; les entrées incomplètes sont ignorées. Pur. */
 export function expensesFromMap(map: unknown): Expense[] {
   if (!isPlainObject(map)) return [];
-  const entries: { id: string; order: number; label: string; amountCents: number }[] = [];
+  const entries: (Expense & { order: number })[] = [];
   for (const [id, entry] of Object.entries(map)) {
     if (!isPlainObject(entry)) continue;
     if (typeof entry.label !== 'string' || typeof entry.amountCents !== 'number' ||
       typeof entry.order !== 'number') continue;
-    entries.push({ id, order: entry.order, label: entry.label, amountCents: entry.amountCents });
+    const expense: Expense = { id, label: entry.label, amountCents: entry.amountCents };
+    if (isExpensePayer(entry.payer)) expense.payer = entry.payer;
+    entries.push({ ...expense, order: entry.order });
   }
-  return sortByOrder(entries).map(({ id, label, amountCents }) => ({ id, label, amountCents }));
+  return sortByOrder(entries).map(({ order: _order, ...expense }) => expense);
 }
 
 /** Copie d'une map sans les sous-objets vides (une map vide vaut « absente »). */
 function compactPaid(value: unknown): MonthPaid | undefined {
   if (!isPlainObject(value)) return undefined;
   const out: MonthPaid = {};
-  if (typeof value.transferA === 'boolean') out.transferA = value.transferA;
-  if (typeof value.transferB === 'boolean') out.transferB = value.transferB;
+  for (const key of ['transferA', 'transferB'] as const) {
+    if (typeof value[key] !== 'boolean') continue;
+    out[key] = value[key];
+    const amountKey = `${key}Cents` as const;
+    const cents = value[amountKey];
+    if (out[key] && isTransferCents(cents)) out[amountKey] = cents;
+  }
   if (isPlainObject(value.expenses)) {
-    const expenses: Record<string, boolean> = {};
+    const expenses: Record<string, boolean> = Object.create(null);
     for (const [id, flag] of Object.entries(value.expenses)) {
       if (typeof flag === 'boolean') expenses[id] = flag;
     }

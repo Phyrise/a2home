@@ -109,6 +109,36 @@ test('deux téléphones : le geste de l’un apparaît chez l’autre, et reste 
   await ac.context.close();
 });
 
+test('budget : le montant versé et le payeur se synchronisent entre les deux téléphones', async ({ browser }) => {
+  const al = await member(browser, ARTHUR, 'Y mettre mes données');
+  const ac = await member(browser, ALEXIA, 'La rejoindre');
+  try {
+    for (const { page } of [al, ac]) await page.getByRole('button', { name: 'Budget', exact: true }).click();
+    await ac.page.getByTestId('pay-transfer-b').getByRole('checkbox').click();
+    await expect(al.page.getByTestId('pay-transfer-b').getByRole('checkbox')).toHaveAttribute('aria-checked', 'true');
+
+    const payerField = (page: Page) => page.getByRole('combobox', { name: 'Payé depuis — Loyer + charges' });
+    await payerField(al.page).selectOption('B');
+    await expect(payerField(ac.page)).toHaveValue('B');
+    const adjustment = ac.page.getByTestId('pay-adjustment-b');
+    await expect(adjustment).toContainText(/1\s?300\s€/u);
+    await adjustment.getByRole('checkbox').click();
+
+    const monthKey = await ac.page.evaluate(() => new Date().toLocaleDateString('sv-SE').slice(0, 7));
+    await expect.poll(() => readDoc(`households/a2home/months/${monthKey}`)).toMatchObject({
+      expenses: { rent: { payer: 'B' } },
+      paid: { transferB: true, transferBCents: -10_000 },
+    });
+    await expect(al.page.getByTestId('pay-adjustment-b')).toHaveCount(0);
+    await ac.page.reload();
+    await expect(payerField(ac.page)).toHaveValue('B');
+    await expect(ac.page.getByTestId('pay-transfer-b')).toContainText(/Remboursement.*100\s€/u);
+  } finally {
+    await al.context.close();
+    await ac.context.close();
+  }
+});
+
 test('hors ligne : le geste est gardé, même au rechargement, puis part au retour du réseau', async ({ browser }) => {
   const al = await member(browser, ARTHUR, 'Y mettre mes données');
   const ac = await member(browser, ALEXIA, 'La rejoindre');

@@ -36,6 +36,7 @@ export type { ParseEurosResult } from './euros.js';
 export {
   isTransferPaid,
   isExpensePaid,
+  isExpensePayer,
   setTransferPaid,
   setExpensePaid,
   prunePaidExpenses,
@@ -61,8 +62,8 @@ export {
   BALANCE_ANCHOR_NOTE,
 } from './accountBalance.js';
 export type { BalanceSource } from './accountBalance.js';
-export { monthFlows, paidFlows } from './monthFlows.js';
-export type { MonthFlows } from './monthFlows.js';
+export { monthFlows, paidFlows, preserveTransferAmounts, settleTransfer } from './monthFlows.js';
+export type { MonthFlows, TransferFlow } from './monthFlows.js';
 
 export {
   normalizeMonthIncome,

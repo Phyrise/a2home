@@ -88,7 +88,7 @@ function BudgetMonth({ currentMonth, s }: { currentMonth: MonthRecord; s: MonthS
   const flows = monthFlows(currentMonth);
   const view = isCurrent ? 'now' : key < currentMonthKey(today) ? 'past' : 'future';
   const inlineLabel = label.charAt(0).toLowerCase() + label.slice(1);
-  const progress = paymentProgress(currentMonth);
+  const progress = paymentProgress(currentMonth, flows);
   const paidShare = progress.total === 0 ? 0 : progress.done / progress.total;
   const greeting = bowing || feeding.bowing;
   const source: ShortcutSource = { settings: state?.settings ?? null, months: state?.months ?? [] };
@@ -154,8 +154,8 @@ function BudgetMonth({ currentMonth, s }: { currentMonth: MonthRecord; s: MonthS
             <KonpeitoJar />
           </div>
           <div className="income-grid">
-            <PersonCard key={`${key}-a`} person="A" month={currentMonth} source={source} giveCents={flows.transferACents} />
-            <PersonCard key={`${key}-b`} person="B" month={currentMonth} source={source} giveCents={flows.transferBCents} />
+            <PersonCard key={`${key}-a`} person="A" month={currentMonth} source={source} transfer={flows.transfers.A} />
+            <PersonCard key={`${key}-b`} person="B" month={currentMonth} source={source} transfer={flows.transfers.B} />
           </div>
         </div>
 
@@ -167,7 +167,8 @@ function BudgetMonth({ currentMonth, s }: { currentMonth: MonthRecord; s: MonthS
               <BreakdownLine name={currentMonth.personA.name} breakdown={s.breakdownA} settings={currentMonth.personA} />
               <BreakdownLine name={currentMonth.personB.name} breakdown={s.breakdownB} settings={currentMonth.personB} />
               <p className="breakdown__help">
-                Le salaire compte au taux de base, les compléments (heures sup, astreintes, gardes) au taux au-delà.
+                Le salaire compte au taux de base et les compléments au taux au-delà.
+                Les dépenses communes prévues sur votre compte personnel sont déduites de cette contribution.
               </p>
             </div>
           </Disclosure>

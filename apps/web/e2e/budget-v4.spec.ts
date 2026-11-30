@@ -124,7 +124,7 @@ test.describe('Paiements du mois et compte commun', () => {
     await expect(page.getByTestId('balance-now')).toHaveText(euros(-42_000));
     // La fin du mois ne dépend pas des cases : 0 + (880 + 1 200) − 1 845.
     await expect(page.getByTestId('balance-projection')).toHaveText(euros(23_500));
-    await expect.poll(async () => (await currentMonthOf(page)).paid).toEqual({ transferA: true, expenses: { rent: true } });
+    await expect.poll(async () => (await currentMonthOf(page)).paid).toEqual({ transferA: true, transferACents: 88_000, expenses: { rent: true } });
 
     await rent.click();
     await expect(rent).toHaveAttribute('aria-checked', 'false');
@@ -135,6 +135,49 @@ test.describe('Paiements du mois et compte commun', () => {
     await page.getByRole('button', { name: 'Mois suivant', exact: true }).click();
     await expect(progress).toHaveText('0 sur 7 payés');
     await expect(page.getByRole('checkbox', { name: 'Virement d’AL fait', exact: true })).toHaveAttribute('aria-checked', 'false');
+  });
+
+  test('dépense personnelle, remboursement après un virement et report du payeur récurrent', async ({ page }, testInfo) => {
+    await openApp(page, 'budget');
+    await page.getByRole('checkbox', { name: 'Virement d’AC fait', exact: true }).click();
+    await expect(page.getByTestId('balance-now')).toHaveText(euros(120_000));
+
+    const payer = page.getByRole('combobox', { name: 'Payé depuis — Loyer + charges' });
+    await expect(payer).toHaveValue('common');
+    await payer.selectOption('B');
+    const adjustment = page.getByTestId('pay-adjustment-b');
+    await expect(adjustment).toContainText(euros(130_000));
+    await expect(page.getByTestId('contribution-b')).toHaveText(euros(130_000));
+    await expect(page.getByText('À recevoir', { exact: true })).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Loyer + charges payé', exact: true }).click();
+    await expect(page.getByTestId('balance-now')).toHaveText(euros(120_000));
+    for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await page.getByTestId('month-ledger').screenshot({ path: testInfo.outputPath(`virements-${viewport.width}.png`) });
+    }
+
+    await adjustment.getByRole('checkbox').click();
+    await expect(adjustment).toHaveCount(0);
+    await expect(page.getByTestId('balance-now')).toHaveText(euros(-10_000));
+    await expect(page.getByTestId('balance-projection')).toHaveText(euros(23_500));
+    await expect.poll(async () => (await currentMonthOf(page)).paid).toMatchObject({ transferBCents: -10_000 });
+    await page.reload();
+    await expect(payer).toHaveValue('B');
+    await expect(page.getByTestId('balance-now')).toHaveText(euros(-10_000));
+
+    await page.getByRole('button', { name: 'Réglages', exact: true }).click();
+    const settings = sheet(page, 'Réglages');
+    const recurring = settings.getByRole('combobox', { name: 'Payé depuis — Loyer + charges' });
+    await recurring.selectOption('A');
+    for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await recurring.screenshot({ path: testInfo.outputPath(`reglages-${viewport.width}.png`) });
+    }
+    await page.keyboard.press('Escape');
+    await expect(settings).toBeHidden();
+    await expect(payer).toHaveValue('B');
+    await page.getByRole('button', { name: 'Mois suivant', exact: true }).click();
+    await expect(payer).toHaveValue('A');
   });
 
   test('recaler sur le compte : au pavé, prérempli, annulable, jamais négatif, dernier recalage', async ({ page }) => {

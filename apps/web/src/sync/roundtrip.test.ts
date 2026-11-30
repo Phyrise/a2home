@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advanceDay, emptyAppState, validateAppState, type AppState } from '@a2/core';
+import { advanceDay, emptyAppState, monthFlows, settleTransfer, validateAppState, type AppState } from '@a2/core';
 import { applyBatch } from './apply';
 import { docKey, isPlainRecord, type DocData, type DocStore } from './docs';
 import { entityDocs } from './entities';
@@ -69,6 +69,25 @@ describe('aller-retour AppState → documents → AppState', () => {
     const s = richState();
     const r = projectState(migrationDocs(s, NOW), { selectedMonth: '2026-04', today: NOW });
     expect(r.ok && r.state.budget.selectedMonth).toBe('2026-04');
+  });
+
+  it('persiste le compte payeur et un remboursement après relecture des documents', () => {
+    const s = richState();
+    const monthIndex = s.budget.months.findIndex((m) => m.monthKey === '2026-10');
+    const original = s.budget.months[monthIndex]!;
+    const month = { ...original, expenses: original.expenses.map((e) => e.id === 'rent' ? { ...e, payer: 'A' as const } : e) };
+    const due = monthFlows(month).transfers.A.remainingCents;
+    expect(due).toBeLessThan(0);
+    const saved = settleTransfer(month, 'A', due);
+    s.budget.months[monthIndex] = saved;
+    s.budget.settings.recurringExpenses[0] = { ...s.budget.settings.recurringExpenses[0]!, payer: 'B' };
+
+    const docs = firestoreLike(migrationDocs(s, NOW));
+    expect(docs.get(docKey('months', saved.monthKey))).toMatchObject({
+      expenses: { rent: { payer: 'A' } },
+      paid: { transferA: true, transferACents: due },
+    });
+    expect(project(docs, s)).toEqual(s);
   });
 
   it('les documents d’un état inchangé sont stables (aucune écriture inutile)', () => {

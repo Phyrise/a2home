@@ -10,9 +10,9 @@
  *                   + Σ net(M) pour les mois connus C.monthKey ≤ M < K.
  *                   Sans correction : 0 au premier mois connu, puis
  *                   + Σ net(M) pour les mois connus M < K.
- *   net(M)        = virements A + B − dépenses du mois, tels qu'affichés
+ *   net(M)        = virements nets A + B − dépenses du compte commun
  *                   (euros entiers, `monthFlows`)
- *   en ce moment  = ouverture(K) + virements cochés − dépenses cochées
+ *   en ce moment  = ouverture(K) + virements signés enregistrés − dépenses du compte commun cochées
  *   fin de mois   = ouverture(K) + net(K)
  *
  * Un mois absent de la liste (jamais ouvert ni modifié) compte pour 0 : le
@@ -44,9 +44,9 @@ export interface BalanceSource {
 export const BALANCE_ANCHOR_NOTE = 'Point de départ estimé, à confirmer';
 
 /**
- * Net d'un mois : virements − dépenses, tels qu'affichés (euros entiers ;
- * peut être négatif). Diffère de `remainingCents` de moins d'un euro, et
- * seulement pour des données héritées avec centimes.
+ * Net d'un mois : virements nets − dépenses du compte commun (euros entiers,
+ * peut être négatif). Les dépenses sur compte personnel sont déjà déduites
+ * des virements prévus.
  */
 export function monthNetCents(month: MonthRecordInput): number {
   return monthFlows(month).netCents;
@@ -73,8 +73,8 @@ export function openingBalance(source: BalanceSource, monthKey: string): number 
 }
 
 /**
- * Solde estimé « en ce moment » : ouverture + virements cochés − dépenses
- * cochées du mois. Mois inconnu → ouverture.
+ * Solde estimé « en ce moment » : ouverture + virements signés enregistrés
+ * − dépenses cochées du compte commun. Mois inconnu → ouverture.
  */
 export function currentBalanceEstimate(source: BalanceSource, monthKey: string): number {
   const opening = openingBalance(source, monthKey);

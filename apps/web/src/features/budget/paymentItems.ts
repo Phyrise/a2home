@@ -2,8 +2,7 @@
  * « À payer ce mois » : quelles lignes, et combien sont cochées (simple
  * comptage des cases de @a2/core, aucun calcul financier).
  */
-import type { MonthRecord } from '@a2/core';
-import { isExpensePaid, isTransferPaid } from '@a2/core';
+import { isExpensePaid, isTransferPaid, monthFlows, type MonthFlows, type MonthRecord } from '@a2/core';
 
 /** Ce qui est à payer ce mois : les deux virements, puis chaque dépense non nulle (ou déjà cochée). */
 export function payableExpenses(month: MonthRecord): MonthRecord['expenses'] {
@@ -11,11 +10,15 @@ export function payableExpenses(month: MonthRecord): MonthRecord['expenses'] {
 }
 
 /** Progression « n sur total payés » (présentation : simple comptage des cases). */
-export function paymentProgress(month: MonthRecord): { done: number; total: number } {
+export function paymentProgress(month: MonthRecord, flows: MonthFlows = monthFlows(month)): { done: number; total: number } {
   const expenses = payableExpenses(month);
-  const done =
-    (isTransferPaid(month, 'A') ? 1 : 0) +
-    (isTransferPaid(month, 'B') ? 1 : 0) +
-    expenses.filter((e) => isExpensePaid(month, e.id)).length;
-  return { done, total: expenses.length + 2 };
+  let total = expenses.length;
+  let done = expenses.filter((e) => isExpensePaid(month, e.id)).length;
+  for (const who of ['A', 'B'] as const) {
+    const paid = isTransferPaid(month, who);
+    const flow = flows.transfers[who];
+    if (paid || flow.targetCents !== 0) total += 1;
+    if (paid && flow.remainingCents === 0) done += 1;
+  }
+  return { done, total };
 }

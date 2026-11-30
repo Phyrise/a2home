@@ -29,6 +29,8 @@ import {
   isoWeekday,
   pauseForest,
   resumeForest,
+  isExpensePayer,
+  preserveTransferAmounts,
   prunePaidExpenses,
   openingBalance,
   recordBalanceCorrection as coreRecordBalanceCorrection,
@@ -46,6 +48,7 @@ import {
   type TaskRecurrence,
   type HouseholdTask,
   type Expense,
+  type ExpensePayer,
   type MonthRecord,
   type MonthSummary,
   type PersistedState,
@@ -216,7 +219,8 @@ export interface AppContextValue extends CareActions, CalendarActions, BudgetAct
   setBonus: (monthKey: string, person: 'A' | 'B', cents: number) => void;
   setExpenseAmount: (monthKey: string, expenseId: string, cents: number) => void;
   renameExpense: (monthKey: string, expenseId: string, label: string) => void;
-  addExpense: (monthKey: string, label: string, cents: number) => void;
+  setExpensePayer: (monthKey: string, expenseId: string, payer: ExpensePayer) => void;
+  addExpense: (monthKey: string, label: string, cents: number, payer?: ExpensePayer) => void;
   removeExpense: (monthKey: string, expenseId: string) => void;
 
   // Réglages (s'appliquent aux NOUVEAUX mois ; les taux, eux, sont globaux)
@@ -230,7 +234,7 @@ export interface AppContextValue extends CareActions, CalendarActions, BudgetAct
   /** Renomme une personne (nom nettoyé, vide ignoré → false) ; household.people suit. */
   renamePerson: (person: 'A' | 'B', name: string) => boolean;
   updateRecurringExpense: (expenseId: string, patch: Partial<Omit<Expense, 'id'>>) => void;
-  addRecurringExpense: (label: string, amountCents: number) => void;
+  addRecurringExpense: (label: string, amountCents: number, payer?: ExpensePayer) => void;
   removeRecurringExpense: (expenseId: string) => void;
 
   // Sauvegarde / transfert manuel
@@ -501,7 +505,7 @@ export function AppProvider({
     (monthKey: string, person: 'A' | 'B', cents: number) => {
       mutate((s) =>
         mapMonth(s, monthKey, (m) =>
-          person === 'A' ? { ...m, salaryACents: cents } : { ...m, salaryBCents: cents },
+          preserveTransferAmounts(m, { ...m, [`salary${person}Cents`]: cents }),
         ),
       );
     },
@@ -513,7 +517,7 @@ export function AppProvider({
       if (!Number.isInteger(cents) || cents < 0 || cents > MAX_AMOUNT_CENTS) return;
       mutate((s) =>
         mapMonth(s, monthKey, (m) =>
-          person === 'A' ? { ...m, bonusACents: cents } : { ...m, bonusBCents: cents },
+          preserveTransferAmounts(m, { ...m, [`bonus${person}Cents`]: cents }),
         ),
       );
     },
@@ -544,12 +548,26 @@ export function AppProvider({
     [mutate],
   );
 
+  const setExpensePayer = useCallback(
+    (monthKey: string, expenseId: string, payer: ExpensePayer) => {
+      if (!isExpensePayer(payer)) return;
+      mutate((s) => mapMonth(s, monthKey, (month) => {
+        const expense = month.expenses.find((e) => e.id === expenseId);
+        if (expense === undefined || (expense.payer ?? 'common') === payer) return month;
+        return { ...month, expenses: month.expenses.map((e) => e === expense ? { ...e, payer } : e) };
+      }));
+    },
+    [mutate],
+  );
+
   const addExpense = useCallback(
-    (monthKey: string, label: string, cents: number) => {
+    (monthKey: string, label: string, cents: number, payer: ExpensePayer = 'common') => {
+      if (!isExpensePayer(payer)) return;
+      const expense = { id: newId(), label, amountCents: cents, ...(payer === 'common' ? {} : { payer }) };
       mutate((s) =>
         mapMonth(s, monthKey, (m) => ({
           ...m,
-          expenses: [...m.expenses, { id: newId(), label, amountCents: cents }],
+          expenses: [...m.expenses, expense],
         })),
       );
     },
@@ -609,6 +627,7 @@ export function AppProvider({
 
   const updateRecurringExpense = useCallback(
     (expenseId: string, patch: Partial<Omit<Expense, 'id'>>) => {
+      if (patch.payer !== undefined && !isExpensePayer(patch.payer)) return;
       mutate((s) => ({
         ...s,
         settings: {
@@ -623,14 +642,16 @@ export function AppProvider({
   );
 
   const addRecurringExpense = useCallback(
-    (label: string, amountCents: number) => {
+    (label: string, amountCents: number, payer: ExpensePayer = 'common') => {
+      if (!isExpensePayer(payer)) return;
+      const expense = { id: newId(), label, amountCents, ...(payer === 'common' ? {} : { payer }) };
       mutate((s) => ({
         ...s,
         settings: {
           ...s.settings,
           recurringExpenses: [
             ...s.settings.recurringExpenses,
-            { id: newId(), label, amountCents },
+            expense,
           ],
         },
       }));
@@ -897,6 +918,7 @@ export function AppProvider({
       setBonus,
       setExpenseAmount,
       renameExpense,
+      setExpensePayer,
       addExpense,
       removeExpense,
       updatePersonSettings,
@@ -939,6 +961,7 @@ export function AppProvider({
       setBonus,
       setExpenseAmount,
       renameExpense,
+      setExpensePayer,
       addExpense,
       removeExpense,
       updatePersonSettings,

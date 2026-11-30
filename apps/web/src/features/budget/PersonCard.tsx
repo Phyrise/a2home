@@ -5,11 +5,9 @@
  * le mois dernier »). Plus de curseur : faire défiler ne change rien.
  * Les compléments restent repliés derrière « + Compléments » tant qu'ils
  * valent 0 : le bouton ouvre directement le pavé.
- * V4.2 : la part à verser au compte commun s'affiche en bas de la carte
- * (montant de `monthFlows`, le même que le virement de « Ce mois-ci »).
+ * Le montant restant à verser ou à recevoir reprend celui de « Ce mois-ci ».
  */
-import type { ContributionBreakdown, MonthRecord } from '@a2/core';
-import { monthKeyToLabel } from '@a2/core';
+import { isTransferPaid, monthKeyToLabel, type ContributionBreakdown, type MonthRecord, type TransferFlow } from '@a2/core';
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../../state/store';
 import { AmountField, Companion, Icon, NBSP, cx, euro, percent, type AmountFieldHandle } from '../../ui';
@@ -24,13 +22,12 @@ export function PersonCard({
   person,
   month,
   source,
-  giveCents,
+  transfer,
 }: {
   person: 'A' | 'B';
   month: MonthRecord;
   source: ShortcutSource;
-  /** Part à verser au compte commun ce mois (euros entiers, en centimes). */
-  giveCents: number;
+  transfer: TransferFlow;
 }) {
   const { setSalary, setBonus } = useApp();
   const who = person === 'A' ? 'a' : 'b';
@@ -44,6 +41,9 @@ export function PersonCard({
   const bonusShown = adding || bonus > 0;
   const of = elide(settings.name);
   const monthLabel = monthKeyToLabel(month.monthKey);
+  const remaining = transfer.remainingCents;
+  const transferLabel = remaining > 0 ? 'À verser' : remaining < 0 ? 'À recevoir'
+    : isTransferPaid(month, person) ? 'Réglé' : 'Aucun virement';
 
   const openBonus = () => {
     setAdding(true);
@@ -112,10 +112,16 @@ export function PersonCard({
           />
         )}
       </div>
+      {transfer.personalExpenseCents > 0 && (
+        <p className="person-card__expenses">
+          <span>Dépenses sur le compte perso</span>
+          <strong className="amount">{euro(transfer.personalExpenseCents)}</strong>
+        </p>
+      )}
       <p className="person-card__give">
-        <span>À verser</span>
+        <span>{transferLabel}</span>
         <strong className="amount" data-testid={`contribution-${who}`}>
-          {euro(giveCents)}
+          {euro(Math.abs(remaining))}
         </strong>
       </p>
     </article>
