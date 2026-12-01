@@ -14,6 +14,7 @@
  * délier). V5.3 : la tâche Courses est permanente — pas de « Quand ? ».
  */
 import {
+  DEFAULT_HOUSEHOLD_NAMES,
   isoWeekday,
   nextAssignee,
   type HouseholdTask,
@@ -127,8 +128,8 @@ export function TaskSheet({ state, onClose }: { state: TaskSheetState; onClose: 
   }, [state]);
 
   const names = {
-    a: appState?.budget.settings.personA.name ?? 'AL',
-    b: appState?.budget.settings.personB.name ?? 'AC',
+    a: appState?.budget.settings.personA.name ?? DEFAULT_HOUSEHOLD_NAMES.a,
+    b: appState?.budget.settings.personB.name ?? DEFAULT_HOUSEHOLD_NAMES.b,
   };
 
   // V5.2 — une seule tâche liée aux courses : la suggestion n'est offerte

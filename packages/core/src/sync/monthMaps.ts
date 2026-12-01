@@ -16,6 +16,7 @@
 
 import { isPlainObject } from '../home/validationHelpers.js';
 import { isExpensePayer, isTransferCents } from '../payments.js';
+import { defaultSettings } from '../state.js';
 import type { Expense, MonthPaid, MonthRecord, Settings } from '../types.js';
 import { allocateOrders, sortByOrder } from './order.js';
 
@@ -137,5 +138,14 @@ export function settingsToDoc(settings: Settings, known?: unknown): SettingsDoc 
 
 /** Document → réglages (forme d'entrée, à valider). Pur. */
 export function settingsFromDoc(doc: Record<string, unknown>): Record<string, unknown> {
-  return { ...doc, recurringExpenses: expensesFromMap(doc.recurringExpenses) };
+  const defaults = defaultSettings();
+  return {
+    ...defaults,
+    ...doc,
+    personA: isPlainObject(doc.personA) ? { ...defaults.personA, ...doc.personA } : doc.personA ?? defaults.personA,
+    personB: isPlainObject(doc.personB) ? { ...defaults.personB, ...doc.personB } : doc.personB ?? defaults.personB,
+    recurringExpenses: doc.recurringExpenses === undefined
+      ? defaults.recurringExpenses
+      : expensesFromMap(doc.recurringExpenses),
+  };
 }

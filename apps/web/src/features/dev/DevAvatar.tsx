@@ -7,12 +7,13 @@
  * compagnon qu'il a choisi dans les Réglages.
  */
 import { devVisitCome, devVisitLeave, devVisitPoke, useDevVisit } from '../../presence/avatar/devVisit';
-import { HOUSEHOLD_NAMES } from '../../sync/household';
+import { useHouseholdNames } from '../../state/useHouseholdNames';
 import { COMPANION_IDS, companionProfile, type CompanionId } from '../../ui/companions';
 
 const VISITOR: Record<CompanionId, 'a' | 'b'> = { jiji: 'a', calcifer: 'b', teto: 'a', hin: 'b' };
 
 export function DevAvatar({ onClose }: { onClose: () => void }) {
+  const names = useHouseholdNames();
   const visit = useDevVisit();
   return (
     <section className="dev-section" aria-labelledby="dev-avatar">
@@ -30,7 +31,7 @@ export function DevAvatar({ onClose }: { onClose: () => void }) {
               onClose();
             }}
           >
-            Faire venir {HOUSEHOLD_NAMES[who]}
+            Faire venir {names[who]}
           </button>
         ))}
         {COMPANION_IDS.map((id) => (

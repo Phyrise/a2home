@@ -284,6 +284,7 @@ export {
   emptyAppState,
   validateAppState,
   migrateState,
+  withCurrentDefaultNames,
 } from './appState.js';
 
 // V5.1 — quêtes communes (à deux, le même jour).

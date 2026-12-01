@@ -41,7 +41,7 @@ test('quête à deux en invité : apparition, deux aides, fête, Carnet', async 
 
   // AL aide (panneau) : effet partiel, tête de Jiji.
   await openDevPanel(page, 'Quêtes');
-  await dev.getByRole('button', { name: 'Aide AL' }).click();
+  await dev.getByRole('button', { name: 'Aide Arthur' }).click();
   await expect(quest).toHaveAttribute('data-status', 'half');
   await expect(quest.locator('.quest__head--a')).toHaveCount(1);
 

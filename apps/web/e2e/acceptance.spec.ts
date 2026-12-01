@@ -39,7 +39,7 @@ async function currentMonthOf(page: Page) {
  * Loyer 1300 + Électricité 100 + Courses 400 + Internet 30 + Assurance 15 = 1845 €.
  */
 test.describe('Budget — critère de réussite', () => {
-  test('A 2200 ; B 3000 + compléments 675 → AL 880, AC 1335, total 2215 ; dépenses 1845 → +370 au compte ; persistant', async ({ page }) => {
+  test('A 2200 ; B 3000 + compléments 675 → Arthur 880, Alexia 1335, total 2215 ; dépenses 1845 → +370 au compte ; persistant', async ({ page }) => {
     await openApp(page, 'budget');
     await setEuros(page, 'salary-a', '2200');
     await setEuros(page, 'salary-b', '3000');
@@ -47,8 +47,8 @@ test.describe('Budget — critère de réussite', () => {
 
     // Compléments repliés tant qu'ils valent 0 ; le bouton ouvre directement le pavé.
     await expect(page.locator('#bonus-b')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Ajouter des compléments pour AC', exact: true }).click();
-    const bonusPad = page.getByRole('dialog', { name: 'Compléments d’AC', exact: true });
+    await page.getByRole('button', { name: 'Ajouter des compléments pour Alexia', exact: true }).click();
+    const bonusPad = page.getByRole('dialog', { name: 'Compléments d’Alexia', exact: true });
     await expect(bonusPad.getByTestId('amount-pad-display')).toBeFocused();
     await bonusPad.getByRole('button', { name: '6', exact: true }).click();
     await bonusPad.getByRole('button', { name: '7', exact: true }).click();
@@ -96,7 +96,7 @@ test.describe('Budget — critère de réussite', () => {
   test('le détail du calcul est repliable et montre salaire + compléments', async ({ page }) => {
     await openApp(page, 'budget');
     await setEuros(page, 'salary-b', '3000');
-    await page.getByRole('button', { name: 'Ajouter des compléments pour AC', exact: true }).click();
+    await page.getByRole('button', { name: 'Ajouter des compléments pour Alexia', exact: true }).click();
     await expect(page.locator('#bonus-b-pad-display')).toBeFocused();
     await page.keyboard.type('675');
     await page.keyboard.press('Enter');

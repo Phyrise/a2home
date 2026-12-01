@@ -7,13 +7,14 @@
  * « pas aujourd'hui », modifier. V5.4 : la ligne Courses quitte « à faire »
  * une fois faite (groceryRunDue). V5.10 : cocher attribue tout de suite à la
  * personne prévue (toast « Fait par toi » pour corriger) ; appui long sur la
- * case ou « Qui l'a fait ? » du menu ⋯ : la feuille complète (WhoDidSheet).
+ * case : la feuille complète (WhoDidSheet).
  * Les tâches restantes ne sont jamais représentées dans la forêt ; aucun
  * score, aucune compétition : le partage se lit dans une carte qualitative.
  * La pause se met depuis l'en-tête ou les Réglages ; ici, seulement la carte
  * « La maison est en pause » et son « Réveiller la forêt ».
  */
 import {
+  DEFAULT_HOUSEHOLD_NAMES,
   ONCE,
   actionableTasksToday,
   claimedBy,
@@ -94,8 +95,8 @@ export function MaisonScreen() {
     window.setTimeout(() => world.playGuardian(), 700);
   }, [lastRare, prefs.guardianSeen, updatePrefs, world]);
 
-  const nameA = appState?.budget.settings.personA.name ?? 'AL';
-  const nameB = appState?.budget.settings.personB.name ?? 'AC';
+  const nameA = appState?.budget.settings.personA.name ?? DEFAULT_HOUSEHOLD_NAMES.a;
+  const nameB = appState?.budget.settings.personB.name ?? DEFAULT_HOUSEHOLD_NAMES.b;
   const names = useMemo(() => ({ a: nameA, b: nameB }), [nameA, nameB]);
 
   const todayKey = localDateKey(today);
@@ -171,11 +172,6 @@ export function MaisonScreen() {
     focusTitleIfLost();
   };
   const turnFor = (task: HouseholdTask) => claimedBy(task, today) ?? nextAssignee(task, completions);
-  const onMenuWho = (task: HouseholdTask) => {
-    const turn = turnFor(task);
-    closeMenu();
-    window.setTimeout(() => setAsking({ task, turn }), SHEET_SWAP_MS);
-  };
   const onMenuEdit = (task: HouseholdTask) => {
     closeMenu();
     window.setTimeout(() => setSheet({ mode: 'edit', task }), SHEET_SWAP_MS);
@@ -352,7 +348,6 @@ export function MaisonScreen() {
         onLantern={onMenuLantern}
         lanternBusy={lanternBusy}
         claimActions={claimActions}
-        onWho={menu !== null && actionableIds.has(menu.task.id) && lingering[menu.task.id] === undefined ? onMenuWho : undefined}
       />
       <RoutinesSheet open={routinesOpen} tasks={tasks} onClose={() => setRoutinesOpen(false)}
         onEdit={(task) => setSheet({ mode: 'edit', task })}

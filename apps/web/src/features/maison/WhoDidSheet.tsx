@@ -1,3 +1,4 @@
+import { DEFAULT_HOUSEHOLD_NAMES } from '@a2/core';
 /**
  * « Qui l'a fait ? » (V5.3 Courses, V5.4 toutes les tâches) : le compagnon
  * de chacun (celui qu'il a choisi, V5.6) ou les deux, un seul toucher ;
@@ -35,7 +36,7 @@ export function WhoDidSheet({
 }) {
   const { appState } = useApp();
   const focusRef = useRef<HTMLButtonElement>(null);
-  const names = { a: appState?.budget.settings.personA.name ?? 'AL', b: appState?.budget.settings.personB.name ?? 'AC' };
+  const names = { a: appState?.budget.settings.personA.name ?? DEFAULT_HOUSEHOLD_NAMES.a, b: appState?.budget.settings.personB.name ?? DEFAULT_HOUSEHOLD_NAMES.b };
   const choices: Array<{ who: ChoreDoer; label: string; size: number }> = [
     { who: 'a', label: names.a, size: 56 },
     { who: 'b', label: names.b, size: 56 },

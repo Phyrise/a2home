@@ -22,6 +22,8 @@ import type {
 // Valeurs par défaut
 // ---------------------------------------------------------------------------
 
+export const DEFAULT_HOUSEHOLD_NAMES = Object.freeze({ a: 'Arthur', b: 'Alexia' });
+
 /**
  * Réglages par défaut :
  * - A : base 2200 €, taux 40 % / 20 %
@@ -34,14 +36,14 @@ export function defaultSettings(): Settings {
   return {
     personA: {
       id: 'a',
-      name: 'AL',
+      name: DEFAULT_HOUSEHOLD_NAMES.a,
       baseSalaryCents: 220_000,
       baseRateBps: 4000,
       variableRateBps: 2000,
     },
     personB: {
       id: 'b',
-      name: 'AC',
+      name: DEFAULT_HOUSEHOLD_NAMES.b,
       baseSalaryCents: 300_000,
       baseRateBps: 4000,
       variableRateBps: 2000,

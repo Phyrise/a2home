@@ -75,7 +75,7 @@ export function dayEvent(page: Page, title: string) {
   return page.locator('.cal-day-panel .cal-event', { hasText: title });
 }
 
-export function transfer(page: Page, who: 'AL' | 'AC') {
+export function transfer(page: Page, who: 'Arthur' | 'Alexia') {
   return page.getByRole('checkbox', { name: `Virement d’${who} fait`, exact: true });
 }
 

@@ -75,7 +75,7 @@ test.describe('Courses ↔ Maison', () => {
     await expect(doneToast(page)).toContainText('Courses faites ensemble', { timeout: 10_000 });
     await expect(sheet(page, 'Qui ?')).toHaveCount(0);
     await pickWho(page, 'b');
-    await expect(doneToast(page)).toContainText('Courses faites par AC');
+    await expect(doneToast(page)).toContainText('Courses faites par Alexia');
 
     // Maison : plus dans « à faire », mais dans « Fait aujourd’hui ».
     await goTo(page, 'Maison');
@@ -167,7 +167,7 @@ test.describe('Courses ↔ Maison', () => {
     expect(errors).toEqual([]);
   });
 
-  test('« C’était AC » après le vidage : l’auteur change, le panier reste vidé', async ({ page }) => {
+  test('« C’était Alexia » après le vidage : l’auteur change, le panier reste vidé', async ({ page }) => {
     await openApp(page, 'maison');
     await addGroceryTask(page);
     await goTo(page, 'Courses');
@@ -176,8 +176,8 @@ test.describe('Courses ↔ Maison', () => {
     const toast = doneToast(page);
     await expect(toast).toContainText('Courses faites ensemble', { timeout: 10_000 });
     const id = (await persisted(page)).chores.completions[0].id;
-    await toast.getByRole('button', { name: 'C’est AC qui l’a fait' }).click();
-    await expect(doneToast(page)).toContainText('Courses faites par AC');
+    await toast.getByRole('button', { name: 'C’est Alexia qui l’a fait' }).click();
+    await expect(doneToast(page)).toContainText('Courses faites par Alexia');
     const state = await persisted(page);
     expect(state.chores.completions).toHaveLength(1);
     expect(state.chores.completions[0]).toMatchObject({ id, doneBy: 'b' });

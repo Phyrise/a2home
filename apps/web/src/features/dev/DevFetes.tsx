@@ -1,3 +1,4 @@
+import { DEFAULT_HOUSEHOLD_NAMES } from '@a2/core';
 /**
  * Mode développeur — les fêtes (V4.3), sans attendre la date : le matsuri du
  * couple dans la forêt (aperçu NON PERSISTANT, bandeau « Aperçu »), la fête
@@ -18,7 +19,7 @@ export function DevFetes({ onClose }: { onClose: () => void }) {
   const { appState } = useApp();
   const { setModule } = useShell();
   const { setPreview } = useWorld();
-  const names = { a: appState?.budget.settings.personA.name ?? 'AL', b: appState?.budget.settings.personB.name ?? 'AC' };
+  const names = { a: appState?.budget.settings.personA.name ?? DEFAULT_HOUSEHOLD_NAMES.a, b: appState?.budget.settings.personB.name ?? DEFAULT_HOUSEHOLD_NAMES.b };
 
   const couple = () => {
     setPreview((prev) => ({ ...(prev ?? {}), festival: true }));

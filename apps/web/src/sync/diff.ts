@@ -43,6 +43,7 @@ import {
   isPlainRecord,
   jsonEqual,
   META_MILESTONES,
+  SETTINGS_BUDGET,
   splitDocKey,
   type CollectionName,
   type DocData,
@@ -233,7 +234,20 @@ export function diffToOps(prev: AppState, next: AppState, ctx: DiffContext): Wri
   for (const spec of LIST_SPECS) ops.push(...listOps(spec, prev, next, ctx));
   for (const spec of SINGLETON_SPECS) {
     if (sameRefs(spec.sources(prev), spec.sources(next))) continue;
-    const fields = diffFields(singletonDoc(spec, prev, ctx.docs), singletonDoc(spec, next, ctx.docs));
+    const before = singletonDoc(spec, prev, ctx.docs);
+    const after = singletonDoc(spec, next, ctx.docs);
+    const known = ctx.docs.get(docKey('settings', spec.id));
+    if (spec.id === SETTINGS_BUDGET && known?.recurringExpenses === undefined &&
+      !jsonEqual(before.recurringExpenses, after.recurringExpenses)) {
+      // La liste affichée était celle par défaut : enregistrer la liste résultante,
+      // y compris si elle est vide, pour que ces défauts ne réapparaissent pas.
+      delete before.recurringExpenses;
+    }
+    const fields = diffFields(before, after);
+    if (spec.id === SETTINGS_BUDGET && before.recurringExpenses === undefined &&
+      isPlainRecord(after.recurringExpenses) && Object.keys(after.recurringExpenses).length === 0) {
+      fields.push([['recurringExpenses'], {}]);
+    }
     if (fields.length > 0) {
       ops.push({ kind: 'merge', collection: 'settings', id: spec.id, fields: [...fields, [['updatedAt'], ctx.now.toISOString()]] });
     }

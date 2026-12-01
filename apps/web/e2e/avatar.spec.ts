@@ -30,7 +30,7 @@ test('mode développeur : Jiji entre, saute au toucher, ronronne, fait coucou, p
   await expect(avatar).toHaveCount(1);
   // Il entre, puis se pose dans la scène, à l'écran.
   await expect(avatar).not.toHaveAttribute('data-phase', 'enter', { timeout: 8_000 });
-  const body = avatar.getByRole('button', { name: 'Coucou à AL' });
+  const body = avatar.getByRole('button', { name: 'Coucou à Arthur' });
   const box = (await body.boundingBox())!;
   expect(box.x).toBeGreaterThanOrEqual(0);
   expect(box.x + box.width).toBeLessThanOrEqual(PHONE.width);
@@ -88,10 +88,10 @@ test('V5.6 : n’importe quel compagnon peut venir (Hin, sa démarche, son sprit
   await expect(avatar).toHaveAttribute('data-companion', 'hin');
   await expect(avatar).toHaveAttribute('data-gait', 'waddle');
   await expect(avatar.locator('img').first()).toHaveAttribute('src', /hin-/);
-  await expect(avatar.getByRole('button', { name: 'Coucou à AC' })).toBeVisible();
+  await expect(avatar.getByRole('button', { name: 'Coucou à Alexia' })).toBeVisible();
 });
 
-test('V5.6 : AC a choisi Hin dans les Réglages → c’est Hin qui vient (sprite hin-*)', async ({ page }) => {
+test('V5.6 : Alexia a choisi Hin dans les Réglages → c’est Hin qui vient (sprite hin-*)', async ({ page }) => {
   const errors = trackErrors(page);
   const base = emptyAppState();
   const state = {
@@ -108,13 +108,13 @@ test('V5.6 : AC a choisi Hin dans les Réglages → c’est Hin qui vient (sprit
     { key: STORAGE_KEY, ui: UI_KEY, value: JSON.stringify(state) },
   );
   await openApp(page);
-  await devAction(page, 'Faire venir AC');
+  await devAction(page, 'Faire venir Alexia');
   const avatar = page.getByTestId('partner-avatar');
   await expect(avatar).toHaveAttribute('data-companion', 'hin');
   await expect(avatar).toHaveAttribute('data-gait', 'waddle');
   await expect(avatar.locator('img').first()).toHaveAttribute('src', /hin-/);
   // Toucher : il saute quand même (interactions inchangées).
-  await avatar.getByRole('button', { name: 'Coucou à AC' }).click({ force: true });
+  await avatar.getByRole('button', { name: 'Coucou à Alexia' }).click({ force: true });
   await expect(avatar).toHaveAttribute('data-react', 'hop');
   expect(errors).toEqual([]);
 });
@@ -126,6 +126,6 @@ test('calme (mouvement réduit) : Calcifer apparaît posé, sans entrer', async 
   await devAction(page, 'Faire venir Calcifer');
   const avatar = page.getByTestId('partner-avatar');
   await expect(avatar).toHaveAttribute('data-phase', 'sit');
-  await avatar.getByRole('button', { name: 'Coucou à AC' }).click();
+  await avatar.getByRole('button', { name: 'Coucou à Alexia' }).click();
   await expect(avatar).toHaveAttribute('data-react', 'hop');
 });

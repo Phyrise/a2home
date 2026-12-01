@@ -5,7 +5,7 @@
  * Build `dist-emu/` (playwright.sync.config.ts).
  */
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { ALEXIA, APP, ARTHUR, BACKUP_KEY, STATE_KEY, SYNC_KEY, accountSection, chooseSetup, expectApp, fakeGoogle, listDocs, openSettings, pickWho, quickAdd, readDoc, resetEmulators, setupScreen, syncIndicator, toBuy, waitForEmulators, welcome, SYNC_READY } from './helpers';
+import { ALEXIA, APP, ARTHUR, BACKUP_KEY, STATE_KEY, SYNC_KEY, accountSection, chooseSetup, expectApp, fakeGoogle, listDocs, openSettings, pickWho, quickAdd, readDoc, replaceEmulatorDoc, resetEmulators, setupScreen, syncIndicator, toBuy, waitForEmulators, welcome, SYNC_READY } from './helpers';
 
 test.beforeAll(async () => {
   await waitForEmulators();
@@ -162,6 +162,7 @@ test('réglages : suppression, montant récurrent et pseudo se synchronisent', a
     await settings.locator('#person-name-a').fill('Arthur test');
     await settings.getByRole('button', { name: 'Enregistrer le pseudo' }).click();
     await expect(settings.getByRole('status').filter({ hasText: 'Pseudo mis à jour' })).toBeVisible();
+    await expect(accountSection(al.page).getByText('Arthur test · Jiji')).toBeVisible();
 
     const other = await openSettings(ac.page);
     await expect(other.locator('#person-name-a')).toHaveValue('Arthur test');
@@ -180,6 +181,53 @@ test('réglages : suppression, montant récurrent et pseudo se synchronisent', a
   }
 });
 
+
+test('réglages incomplets : une dépense ajoutée ou supprimée reste synchronisée', async ({ browser }) => {
+  const al = await member(browser, ARTHUR, 'Y mettre mes données');
+  try {
+    await replaceEmulatorDoc('households/a2home/settings/budget', {
+      personA: { mapValue: { fields: { name: { stringValue: 'AL' } } } },
+      personB: { mapValue: { fields: { name: { stringValue: 'Lexi' } } } },
+    });
+
+    const settings = await openSettings(al.page);
+    await expect(settings.locator('#person-name-b')).toHaveValue('Lexi');
+    await expect(accountSection(al.page).getByText('Arthur · Jiji')).toBeVisible();
+    await settings.getByRole('button', { name: 'Retirer Assurance' }).click();
+    await expect(settings.getByRole('button', { name: 'Retirer Assurance' })).toHaveCount(0);
+    await expect(settings.getByRole('button', { name: 'Retirer Internet' })).toBeVisible();
+
+    await settings.getByRole('button', { name: 'Ajouter une dépense récurrente' }).click();
+    await settings.locator('#rec-add-label').fill('Mutuelle');
+    const amount = settings.locator('#rec-add-amount');
+    await amount.fill('');
+    await expect(settings.getByRole('button', { name: 'Ajouter', exact: true })).toBeDisabled();
+    await amount.fill('42');
+    await amount.press('Enter');
+    await expect(settings.getByRole('button', { name: 'Montant de Mutuelle' })).toContainText('42');
+
+    await expect.poll(() => readDoc('households/a2home/settings/budget')).toMatchObject({
+      personB: { name: 'Lexi' },
+      recurringExpenses: {
+        internet: { label: 'Internet' },
+      },
+    });
+    const ac = await member(browser, ALEXIA, 'La rejoindre');
+    try {
+      await ac.page.reload();
+      await expectApp(ac.page);
+      const other = await openSettings(ac.page);
+      await expect(other.getByRole('button', { name: 'Retirer Assurance' })).toHaveCount(0);
+      await expect(other.getByRole('button', { name: 'Montant de Mutuelle' })).toContainText('42');
+      await expect(accountSection(ac.page).getByText('Lexi · Calcifer')).toBeVisible();
+    } finally {
+      await ac.context.close();
+    }
+  } finally {
+    await al.context.close();
+  }
+});
+
 test('maison : prise en charge d’une occurrence et suspension partagées', async ({ browser }) => {
   const al = await member(browser, ARTHUR, 'Y mettre mes données');
   const ac = await member(browser, ALEXIA, 'La rejoindre');
@@ -193,9 +241,9 @@ test('maison : prise en charge d’une occurrence et suspension partagées', asy
 
     await ac.page.getByRole('button', { name: /Options.*Vérifier la boîte aux lettres/u }).click();
     await ac.page.getByRole('button', { name: 'Je m’en occupe', exact: true }).click();
-    await expect(al.page.getByRole('list', { name: 'Tâches d’aujourd’hui' }).getByText('AC s’en occupe')).toBeVisible();
+    await expect(al.page.getByRole('list', { name: 'Tâches d’aujourd’hui' }).getByText('Alexia s’en occupe')).toBeVisible();
     await ac.page.reload();
-    await expect(ac.page.getByRole('list', { name: 'Tâches d’aujourd’hui' }).getByText('AC s’en occupe')).toBeVisible();
+    await expect(ac.page.getByRole('list', { name: 'Tâches d’aujourd’hui' }).getByText('Alexia s’en occupe')).toBeVisible();
 
     await al.page.getByRole('button', { name: 'Toutes les routines' }).click();
     await al.page.getByRole('button', { name: 'Suspendre Vérifier la boîte aux lettres' }).click();

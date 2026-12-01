@@ -4,7 +4,7 @@
  * propose « C'était AC », « Ensemble », « Annuler ». Corriger change
  * l'auteur de CE fait (même id) sans perdre le soin de la forêt ni bouger
  * l'objectif de la semaine ; la luciole change de couleur. Appui long sur
- * la case, ou « Qui l'a fait ? » du menu ⋯ : la feuille complète.
+ * la case : la feuille complète.
  */
 import { addDays, createTask, emptyAppState, isoWeekday, localDateKey, type AppState } from '@a2/core';
 import { expect, test, type Page } from '@playwright/test';
@@ -69,7 +69,7 @@ function engineWho(page: Page, id: string): Promise<string | null | undefined> {
 }
 
 test.describe('« Qui l’a fait ? » par toast', () => {
-  test('cocher : attribué à la personne prévue, sans feuille ; « C’était AC » corrige sans perdre le soin', async ({ page }) => {
+  test('cocher : attribué à la personne prévue, sans feuille ; « C’était Alexia » corrige sans perdre le soin', async ({ page }) => {
     const errors = trackErrors(page);
     await openSeeded(page);
     await box(page, 'Vaisselle').click();
@@ -77,10 +77,10 @@ test.describe('« Qui l’a fait ? » par toast', () => {
     await expect(page.locator('.task-row.is-leaving[data-task-id="t-vaisselle"]')).toHaveCount(1);
     await expect(sheet(page, 'Qui ?')).toHaveCount(0);
     const toast = doneToast(page);
-    await expect(toast).toContainText('Fait par AL');
+    await expect(toast).toContainText('Fait par Arthur');
     // Focus dedans (ou survolé), le toast attend : le temps de lire l'état avant de corriger.
     await toast.locator('.toast__action').first().focus();
-    await expect(toast.locator('.toast__action')).toHaveText(['C’était AC', 'Ensemble', 'Annuler']);
+    await expect(toast.locator('.toast__action')).toHaveText(['C’était Alexia', 'Ensemble', 'Annuler']);
 
     await expect.poll(async () => (await persisted(page)).chores.completions.length).toBe(1);
     const before = await persisted(page);
@@ -90,9 +90,9 @@ test.describe('« Qui l’a fait ? » par toast', () => {
     const goal = await page.locator('.weekly-goal').getAttribute('class');
     const arc = await page.locator('.weekly-goal__arc').getAttribute('stroke-dasharray');
 
-    await toast.getByRole('button', { name: 'C’est AC qui l’a fait' }).click();
-    await expect(doneToast(page)).toContainText('Fait par AC');
-    await expect(doneToast(page).locator('.toast__action')).toHaveText(['C’était AL', 'Ensemble', 'Annuler']);
+    await toast.getByRole('button', { name: 'C’est Alexia qui l’a fait' }).click();
+    await expect(doneToast(page)).toContainText('Fait par Alexia');
+    await expect(doneToast(page).locator('.toast__action')).toHaveText(['C’était Arthur', 'Ensemble', 'Annuler']);
     // Le toast tient dans 390 px, cibles ≥ 44 px.
     const tb = (await doneToast(page).boundingBox())!;
     expect(tb.x).toBeGreaterThanOrEqual(0);
@@ -113,18 +113,18 @@ test.describe('« Qui l’a fait ? » par toast', () => {
     // « Fait aujourd'hui » suit : AC, coup de main.
     await page.getByRole('button', { name: /Fait aujourd’hui/ }).click();
     const doneRow = page.locator('.task-list--done .task-row').filter({ hasText: 'Vaisselle' });
-    await expect(doneRow).toContainText('AC');
+    await expect(doneRow).toContainText('Alexia');
     await expect(doneRow).toContainText('coup de main');
     expect(errors).toEqual([]);
   });
 
-  test('personne prévue : libre → soi (AL en invité), à deux → ensemble ; « Annuler » défait', async ({ page }) => {
+  test('personne prévue : libre → soi (Arthur en invité), à deux → ensemble ; « Annuler » défait', async ({ page }) => {
     await openSeeded(page);
     await box(page, 'Appeler le plombier').click();
-    await expect(doneToast(page)).toContainText('Fait par AL');
+    await expect(doneToast(page)).toContainText('Fait par Arthur');
     await box(page, 'Changer les draps').click();
     await expect(doneToast(page)).toContainText('Fait ensemble');
-    await expect(doneToast(page).locator('.toast__action')).toHaveText(['C’était AL', 'C’était AC', 'Annuler']);
+    await expect(doneToast(page).locator('.toast__action')).toHaveText(['C’était Arthur', 'C’était Alexia', 'Annuler']);
     await expect.poll(async () => (await persisted(page)).chores.completions.length).toBe(2);
     const plombier = (await persisted(page)).chores.completions.find((c: { taskId: string }) => c.taskId === 't-plombier');
     expect(plombier).toMatchObject({ assignee: 'unassigned', doneBy: 'a' });
@@ -134,7 +134,7 @@ test.describe('« Qui l’a fait ? » par toast', () => {
     await expect.poll(async () => (await persisted(page)).chores.completions.map((c: { taskId: string }) => c.taskId)).toEqual(['t-plombier']);
   });
 
-  test('appui long → feuille « Qui ? » sans cocher ; menu ⋯ « Qui l’a fait ? » au clavier', async ({ page }) => {
+  test('appui long → feuille « Qui ? » sans cocher ; menu ⋯ simplifié', async ({ page }) => {
     await openSeeded(page);
     await longPress(page, box(page, 'Vaisselle'));
     const who = sheet(page, 'Qui ?');
@@ -145,18 +145,16 @@ test.describe('« Qui l’a fait ? » par toast', () => {
     await expect.poll(async () => (await persisted(page)).chores.completions[0]?.doneBy).toBe('both');
     await expect(doneToast(page)).toContainText('Fait ensemble');
 
-    // Menu ⋯ (clavier, lecteur d'écran).
+    // Menu ⋯ : les actions utiles à la tâche.
     await page.getByRole('button', { name: 'Options : Appeler le plombier', exact: true }).click();
     const menu = sheet(page, 'Appeler le plombier');
-    await menu.getByRole('button', { name: /Qui l’a fait/ }).click();
-    await expect(menu).toBeHidden();
-    await pickInSheet(page, 'b');
-    await expect
-      .poll(async () => (await persisted(page)).chores.completions.find((c: { taskId: string }) => c.taskId === 't-plombier')?.doneBy)
-      .toBe('b');
+    await expect(menu.getByRole('button', { name: /Qui l’a fait/u })).toHaveCount(0);
+    await expect(menu.getByRole('button', { name: /Allumer une lanterne/u })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Modifier', exact: true })).toBeVisible();
+    await expect(menu.getByText('nom, qui, effort', { exact: false })).toHaveCount(0);
   });
 
-  test('Courses : toast après « Vider le panier » ; « C’était AL » corrige, « Annuler » défait tout', async ({ page }) => {
+  test('Courses : toast après « Vider le panier » ; « C’était Arthur » corrige, « Annuler » défait tout', async ({ page }) => {
     await openSeeded(page, 'courses');
     const input = page.locator('#grocery-input');
     await input.fill('Pain');
@@ -164,10 +162,10 @@ test.describe('« Qui l’a fait ? » par toast', () => {
     await box(page, 'Pain').click();
     await page.getByRole('button', { name: 'Vider le panier' }).click();
     const toast = doneToast(page);
-    await expect(toast).toContainText('Courses faites par AC', { timeout: 10_000 });
+    await expect(toast).toContainText('Courses faites par Alexia', { timeout: 10_000 });
     await expect(sheet(page, 'Qui ?')).toHaveCount(0);
-    await toast.getByRole('button', { name: 'C’est AL qui l’a fait' }).click();
-    await expect(doneToast(page)).toContainText('Courses faites par AL');
+    await toast.getByRole('button', { name: 'C’est Arthur qui l’a fait' }).click();
+    await expect(doneToast(page)).toContainText('Courses faites par Arthur');
     await expect.poll(async () => (await persisted(page)).chores.completions[0]?.doneBy).toBe('a');
     await doneToast(page).getByRole('button', { name: 'Annuler' }).click();
     await expect(box(page, 'Pain')).toBeChecked();
@@ -177,22 +175,22 @@ test.describe('« Qui l’a fait ? » par toast', () => {
     await goTo(page, 'Maison');
   });
 
-  test('clavier : « C’était AC » corrige sans sortir du toast (même nœud, focus gardé, pause tenue)', async ({ page }) => {
+  test('clavier : « C’était Alexia » corrige sans sortir du toast (même nœud, focus gardé, pause tenue)', async ({ page }) => {
     await openSeeded(page);
     await box(page, 'Vaisselle').click();
     const toast = doneToast(page);
-    await expect(toast).toContainText('Fait par AL');
+    await expect(toast).toContainText('Fait par Arthur');
     const node = await toast.elementHandle();
-    await toast.getByRole('button', { name: 'C’est AC qui l’a fait' }).focus();
+    await toast.getByRole('button', { name: 'C’est Alexia qui l’a fait' }).focus();
     await page.keyboard.press('Enter');
-    await expect(doneToast(page)).toContainText('Fait par AC');
+    await expect(doneToast(page)).toContainText('Fait par Alexia');
     // Même nœud (pas remonté), focus sur la première action du message à jour.
     expect(await node!.evaluate((el) => el.isConnected)).toBe(true);
     await expect.poll(() => page.evaluate(() => document.activeElement?.closest('.toast') !== null)).toBe(true);
     await expect(doneToast(page).locator('.toast__action').first()).toBeFocused();
     // Toujours au clavier : la correction suivante, sans revenir au toast.
     await page.keyboard.press('Enter');
-    await expect(doneToast(page)).toContainText('Fait par AL');
+    await expect(doneToast(page)).toContainText('Fait par Arthur');
     await expect(doneToast(page).locator('.toast__action').first()).toBeFocused();
     // Focus dedans : la pause tient au-delà des 6 s habituelles.
     await page.waitForTimeout(7000);
@@ -223,7 +221,7 @@ test.describe('« Qui l’a fait ? » par toast', () => {
   test('Maison : décocher pendant l’envol ferme SON toast, jamais celui d’une autre tâche', async ({ page }) => {
     await openSeeded(page);
     await box(page, 'Vaisselle').click();
-    await expect(doneToast(page)).toContainText('Fait par AL');
+    await expect(doneToast(page)).toContainText('Fait par Arthur');
     // Décochée tout de suite (la ligne s'attarde, en mouvement : clic direct) : son toast part.
     await box(page, 'Vaisselle').dispatchEvent('click', { detail: 1 });
     await expect(box(page, 'Vaisselle')).toHaveAttribute('aria-checked', 'false');
@@ -248,7 +246,7 @@ test.describe('« Qui l’a fait ? » par toast', () => {
     const target = page.locator('.cal-day-panel .cal-task', { hasText: 'Arroser les plantes' }).getByRole('checkbox');
     await target.click();
     await expect(target).toHaveAttribute('aria-checked', 'true');
-    await expect(doneToast(page)).toContainText('Fait par AC');
+    await expect(doneToast(page)).toContainText('Fait par Alexia');
     await target.click();
     await expect(target).toHaveAttribute('aria-checked', 'false');
     await expect(doneToast(page)).toHaveCount(0);

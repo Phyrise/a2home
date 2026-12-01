@@ -60,21 +60,21 @@ test('connexion Google (faux jeton) d’un compte invité : foyer créé, sessio
 
   await openSettings(page);
   const account = accountSection(page);
-  await expect(account.getByText('AL · Jiji')).toBeVisible();
+  await expect(account.getByText('Arthur · Jiji')).toBeVisible();
   await expect(account.getByText(ARTHUR)).toBeVisible();
   await expect(account.getByText('À jour')).toBeVisible(SYNC_READY);
 
   // Le premier membre crée le foyer unique et sa fiche.
   const [user] = await authUsers();
   const home = await readDoc('households/a2home');
-  expect(home).toMatchObject({ names: { a: 'AL', b: 'AC' }, schema: 1, minApp: 1, createdByRole: 'a', updatedBy: user?.localId });
+  expect(home).toMatchObject({ names: { a: 'Arthur', b: 'Alexia' }, schema: 1, minApp: 1, createdByRole: 'a', updatedBy: user?.localId });
   expect(await readDoc('households/a2home/memberState/a')).toMatchObject({ uid: user?.localId });
 
   // Session gardée sur le téléphone : ni accueil ni reconnexion.
   await page.reload();
   await expectApp(page);
   await openSettings(page);
-  await expect(accountSection(page).getByText('AL · Jiji')).toBeVisible();
+  await expect(accountSection(page).getByText('Arthur · Jiji')).toBeVisible();
   expect(await page.evaluate((k) => localStorage.getItem(k), ACCOUNT_KEY)).toBe('{"entry":"google"}');
 
   // Se déconnecter : l'app reste, en invité (avec les données d'avant).
@@ -141,7 +141,7 @@ test('les données locales ne sont jamais touchées par la connexion', async ({ 
   await fakeGoogle(page, ALEXIA);
   await chooseSetup(page, 'Y mettre mes données');
   await openSettings(page);
-  await expect(accountSection(page).getByText('AC · Calcifer')).toBeVisible();
+  await expect(accountSection(page).getByText('Alexia · Calcifer')).toBeVisible();
   await expect(accountSection(page).getByText('À jour')).toBeVisible(SYNC_READY);
   await accountSection(page).getByRole('button', { name: 'Se déconnecter' }).click();
   await accountSection(page).getByRole('button', { name: 'Mes données d’avant' }).click();

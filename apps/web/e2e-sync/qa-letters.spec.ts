@@ -50,7 +50,7 @@ async function writeMyPart(page: Page, role: 'a' | 'b', words: { thanks: string;
   await expect(dialog).toBeHidden();
 }
 
-test('lettres du cercle : AL écrit, AC reçoit sur ses deux appareils, puis répond sans rien écraser', async ({ browser }) => {
+test('lettres du cercle : Arthur écrit, Alexia reçoit sur ses deux appareils, puis répond sans rien écraser', async ({ browser }) => {
   test.setTimeout(180_000); // trois appareils
   const { al, ac } = await twoPhones(browser);
   const ac2 = await anotherDevice(browser, ALEXIA);
@@ -69,7 +69,7 @@ test('lettres du cercle : AL écrit, AC reçoit sur ses deux appareils, puis ré
 
   // AC ouvre la lettre (toucher la carte) : les mots d'AL.
   await circleCard(ac.page).click();
-  const letter = ac.page.getByRole('dialog', { name: 'Une lettre de AL' });
+  const letter = ac.page.getByRole('dialog', { name: 'Une lettre de Arthur' });
   await expect(letter).toContainText('Merci pour les crêpes');
   await expect(letter).toContainText('Je t’aime fort');
   await expect(letter).toContainText('Un besoin');
@@ -89,7 +89,7 @@ test('lettres du cercle : AL écrit, AC reçoit sur ses deux appareils, puis ré
   // AL reçoit la lettre d'AC ; la part d'AL est intacte partout.
   await expect(envelope(al.page)).toBeVisible();
   await circleCard(al.page).click();
-  await expect(al.page.getByRole('dialog', { name: 'Une lettre de AC' })).toContainText('Bisous');
+  await expect(al.page.getByRole('dialog', { name: 'Une lettre de Alexia' })).toContainText('Bisous');
   for (const p of [al.page, ac.page, ac2.page]) {
     await expect
       .poll(async () => {

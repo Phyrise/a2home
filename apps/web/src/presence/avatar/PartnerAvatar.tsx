@@ -15,7 +15,7 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
 import { useShell, useMediaQuery } from '../../app/ShellContext';
 import { playCue } from '../../app/sound/play';
-import { HOUSEHOLD_NAMES } from '../../sync/household';
+import { useHouseholdNames } from '../../state/useHouseholdNames';
 import { Companion, cx } from '../../ui';
 import { companionProfile, useCompanionIds, type CompanionId } from '../../ui/companions';
 import { useLive } from '../LiveContext';
@@ -30,6 +30,7 @@ const PET_PX = 26;
 const PET_EVERY_MS = 1_300;
 
 export function PartnerAvatar() {
+  const names = useHouseholdNames();
   const live = useLive();
   const dev = useDevVisit();
   const { module, prefs } = useShell();
@@ -130,7 +131,7 @@ export function PartnerAvatar() {
         <button
           type="button"
           className="avatar__body"
-          aria-label={`Coucou à ${HOUSEHOLD_NAMES[view.who]}`}
+          aria-label={`Coucou à ${names[view.who]}`}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}

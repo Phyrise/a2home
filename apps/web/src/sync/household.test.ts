@@ -6,7 +6,7 @@ const NOW = new Date('2026-10-08T09:30:00.000Z');
 describe('foyer a2home', () => {
   it('créé par le premier membre : noms des rôles, versions, date', () => {
     expect(newHouseholdDoc('b', NOW)).toEqual({
-      names: { a: 'AL', b: 'AC' },
+      names: { a: 'Arthur', b: 'Alexia' },
       schema: HOUSEHOLD_SCHEMA,
       minApp: MIN_APP,
       createdAt: '2026-10-08T09:30:00.000Z',

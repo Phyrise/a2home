@@ -30,6 +30,7 @@ import {
   settingsFromDoc,
   validateAppState,
   validateMilestones,
+  withCurrentDefaultNames,
   type AppState,
   type Circle,
   type CompletionFact,
@@ -228,9 +229,9 @@ function isolate(parts: Parts, opts: ProjectOptions, issues: string[]): Parts {
 export function projectState(docs: DocStore, opts: ProjectOptions): ProjectResult {
   const parts = partsOf(docs);
   const first = validateAppState(assemble(parts, opts));
-  if (first.ok) return { ok: true, state: first.state, issues: [] };
+  if (first.ok) return { ok: true, state: withCurrentDefaultNames(first.state), issues: [] };
   const issues: string[] = [];
   const second = validateAppState(assemble(isolate(parts, opts, issues), opts));
-  if (second.ok) return { ok: true, state: second.state, issues };
+  if (second.ok) return { ok: true, state: withCurrentDefaultNames(second.state), issues };
   return { ok: false, issues: [...issues, second.reason] };
 }

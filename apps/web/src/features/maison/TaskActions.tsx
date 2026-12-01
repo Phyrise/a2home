@@ -2,12 +2,6 @@
  * Feuille d'actions d'une tâche (menu ⋯) : « Allumer une lanterne · 10 min »
  * (durée au choix : 5, 10, 15, 25), « Pas aujourd'hui » (sans rattrapage ni
  * compteur), « Modifier ».
- *
- * V5.4 : « qui l'a fait ? » se dit en cochant (WhoDidSheet) ; les anciens
- * « AL l'a fait / C'est AC qui l'a fait » du menu faisaient doublon.
- * V5.10 : cocher attribue tout de suite (toast pour corriger) ; « Qui l'a
- * fait ? » ouvre la feuille complète — l'appui long sur la case, au clavier
- * et au lecteur d'écran.
  */
 import type { HouseholdTask, TaskAssignee } from '@a2/core';
 import { useState } from 'react';
@@ -32,8 +26,6 @@ export interface TaskActionsProps {
   onLantern: (task: HouseholdTask, minutes: number) => void;
   /** Une lanterne brûle déjà : on n'en allume pas une seconde. */
   lanternBusy: boolean;
-  /** V5.10 — cocher en disant qui l'a fait (absent : déjà faite). */
-  onWho?: (task: HouseholdTask) => void;
   claimActions?: ReadonlyArray<{ label: string; release?: boolean; run: () => void }>;
 }
 
@@ -79,7 +71,7 @@ function LanternChoice({ task, busy, onLantern }: { task: HouseholdTask; busy: b
   );
 }
 
-export function TaskActions({ task, open, turn, names, onClose, onSkip, onEdit, onLantern, lanternBusy, onWho, claimActions }: TaskActionsProps) {
+export function TaskActions({ task, open, turn, names, onClose, onSkip, onEdit, onLantern, lanternBusy, claimActions }: TaskActionsProps) {
   const week = task?.recurrence === 'weekly' && task.flexible === true;
   const rotating = task?.rotation === true && (turn === 'a' || turn === 'b');
   const description = task
@@ -97,15 +89,6 @@ export function TaskActions({ task, open, turn, names, onClose, onSkip, onEdit, 
               <ActionItem key={action.label} tone="soft" icon={<Icon name={action.release ? 'undo' : 'user'} size={20} />}
                 label={action.label} onClick={action.run} />
             ))}
-            {onWho && (
-              <ActionItem
-                tone="soft"
-                icon={<Icon name="check" size={20} />}
-                label="Qui l’a fait ?"
-                hint="cocher en le disant"
-                onClick={() => onWho(task)}
-              />
-            )}
             <LanternChoice key={task.id} task={task} busy={lanternBusy} onLantern={onLantern} />
             {task.groceries !== true && task.someday !== true && (
               <ActionItem
@@ -120,7 +103,6 @@ export function TaskActions({ task, open, turn, names, onClose, onSkip, onEdit, 
               tone="soft"
               icon={<Icon name="edit" size={20} />}
               label="Modifier"
-              hint={task.groceries === true ? 'nom, qui, effort' : 'nom, qui, effort, quand'}
               onClick={() => onEdit(task)}
             />
           </ActionList>

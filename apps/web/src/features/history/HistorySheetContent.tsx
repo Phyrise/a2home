@@ -8,6 +8,7 @@
  * Lecture seule (aucune écriture, sauf « Effacer les mois passés » confirmé).
  */
 import {
+  DEFAULT_HOUSEHOLD_NAMES,
   compareMonthKeys,
   endOfMonthProjection,
   isTransferPaid,
@@ -162,7 +163,7 @@ function BudgetHistory() {
 
 function MaisonHistory() {
   const { appState, today } = useApp();
-  const names = { a: appState?.budget.settings.personA.name ?? 'AL', b: appState?.budget.settings.personB.name ?? 'AC' };
+  const names = { a: appState?.budget.settings.personA.name ?? DEFAULT_HOUSEHOLD_NAMES.a, b: appState?.budget.settings.personB.name ?? DEFAULT_HOUSEHOLD_NAMES.b };
   const groups = useMemo(() => {
     const sorted = [...(appState?.chores.completions ?? [])].sort((x, y) => y.completedAt.localeCompare(x.completedAt));
     return groupByDay(sorted.slice(0, 300), (c) => c.completedAt);

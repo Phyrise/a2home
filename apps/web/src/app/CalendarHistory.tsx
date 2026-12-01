@@ -3,7 +3,7 @@
  * (douze derniers mois, anniversaires annuels compris), du plus récent au
  * plus ancien, groupés par jour. Lecture seule.
  */
-import { activeCalendarKind, addDays, eventsBetween, localDateKey, type ActiveCalendarKind, type CalendarOccurrence } from '@a2/core';
+import { DEFAULT_HOUSEHOLD_NAMES, activeCalendarKind, addDays, eventsBetween, localDateKey, type ActiveCalendarKind, type CalendarOccurrence } from '@a2/core';
 import { useMemo, type ReactNode } from 'react';
 import { useApp } from '../state/store';
 import { displayTitle, timeRangeLabel } from '../features/calendar/calendarText';
@@ -41,8 +41,8 @@ export function CalendarHistory() {
   const { appState, today } = useApp();
   const events = appState?.calendar?.events;
   const names = {
-    a: appState?.budget.settings.personA.name ?? 'AL',
-    b: appState?.budget.settings.personB.name ?? 'AC',
+    a: appState?.budget.settings.personA.name ?? DEFAULT_HOUSEHOLD_NAMES.a,
+    b: appState?.budget.settings.personB.name ?? DEFAULT_HOUSEHOLD_NAMES.b,
   };
   const groups = useMemo(() => {
     if (!events || events.length === 0) return [];

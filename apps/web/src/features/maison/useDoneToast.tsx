@@ -1,3 +1,4 @@
+import { DEFAULT_HOUSEHOLD_NAMES } from '@a2/core';
 /**
  * V5.10 — « Qui l'a fait ? » sans feuille : après une coche (Maison,
  * Calendrier) ou « Vider le panier » (Courses), un toast « Fait par toi »
@@ -28,8 +29,8 @@ export interface DoneToastOptions {
 export function useDoneToast(): (opts: DoneToastOptions) => void {
   const { appState, me, reassignHomeCompletion } = useApp();
   const toast = useToast();
-  const nameA = appState?.budget.settings.personA.name ?? 'AL';
-  const nameB = appState?.budget.settings.personB.name ?? 'AC';
+  const nameA = appState?.budget.settings.personA.name ?? DEFAULT_HOUSEHOLD_NAMES.a;
+  const nameB = appState?.budget.settings.personB.name ?? DEFAULT_HOUSEHOLD_NAMES.b;
 
   return useCallback(
     function showDone(opts: DoneToastOptions) {

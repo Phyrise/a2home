@@ -25,6 +25,7 @@
  * Occurrences, tris et répétitions : @a2/core uniquement.
  */
 import {
+  DEFAULT_HOUSEHOLD_NAMES,
   addDays,
   coupleDaysBetween,
   eventsBetween,
@@ -123,8 +124,8 @@ export function CalendarScreen() {
     return () => window.clearTimeout(t);
   }, [highlightId]);
 
-  const nameA = appState?.budget.settings.personA.name ?? 'AL';
-  const nameB = appState?.budget.settings.personB.name ?? 'AC';
+  const nameA = appState?.budget.settings.personA.name ?? DEFAULT_HOUSEHOLD_NAMES.a;
+  const nameB = appState?.budget.settings.personB.name ?? DEFAULT_HOUSEHOLD_NAMES.b;
   const names = useMemo(() => ({ a: nameA, b: nameB }), [nameA, nameB]);
   const anniversaries = appState?.anniversaries;
   const stored = appState?.calendar?.events ?? NO_EVENTS;

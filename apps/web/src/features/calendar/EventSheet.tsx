@@ -9,7 +9,7 @@
  * événement existant (tel qu'enregistré) se copie dans Google Agenda par
  * un lien discret « Mon agenda » (copie, pas de synchro).
  */
-import { googleCalendarUrl, parseLocalDateKey, type ActiveCalendarKind, type CalendarEvent, type CalendarWho } from '@a2/core';
+import { DEFAULT_HOUSEHOLD_NAMES, googleCalendarUrl, parseLocalDateKey, type ActiveCalendarKind, type CalendarEvent, type CalendarWho } from '@a2/core';
 import { useRef, useState } from 'react';
 import { useApp } from '../../state/store';
 import { Button, Companion, Icon, Segmented, Sheet, TextField, cx, longDate } from '../../ui';
@@ -94,8 +94,8 @@ export function EventSheet({
   }
 
   const names = {
-    a: appState?.budget.settings.personA.name ?? 'AL',
-    b: appState?.budget.settings.personB.name ?? 'AC',
+    a: appState?.budget.settings.personA.name ?? DEFAULT_HOUSEHOLD_NAMES.a,
+    b: appState?.budget.settings.personB.name ?? DEFAULT_HOUSEHOLD_NAMES.b,
   };
 
   const set = <K extends keyof EventFormValues>(key: K, value: EventFormValues[K]) => {

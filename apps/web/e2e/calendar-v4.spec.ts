@@ -90,7 +90,7 @@ test.describe('Calendrier V4', () => {
     await box.click();
     await expect(box).toHaveAttribute('aria-checked', 'true');
     await expect(plants).toHaveClass(/is-done/);
-    await expect(doneToast(page)).toContainText('Fait par AC');
+    await expect(doneToast(page)).toContainText('Fait par Alexia');
     await pickWho(page, 'b');
     const state = await persisted(page);
     expect(state.chores.completions.some((c: { taskId: string }) => c.taskId === 't-plantes')).toBe(true);

@@ -83,10 +83,10 @@ test('mode développeur : rejouer les fêtes sans attendre la date, sans rien é
   const before = await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY);
 
   const dev = await openDev(page, 'Fêtes');
-  await dev.getByRole('button', { name: 'Fête d’AC' }).click();
-  await expect(page.getByRole('button', { name: 'Joyeux anniversaire, AC (fermer)' })).toBeVisible();
+  await dev.getByRole('button', { name: 'Fête d’Alexia' }).click();
+  await expect(page.getByRole('button', { name: 'Joyeux anniversaire, Alexia (fermer)' })).toBeVisible();
   await expect(page.locator('.party-cake')).toHaveCount(1);
-  await page.getByRole('button', { name: 'Joyeux anniversaire, AC (fermer)' }).click();
+  await page.getByRole('button', { name: 'Joyeux anniversaire, Alexia (fermer)' }).click();
   await expect(page.locator('.party')).toHaveCount(0);
 
   await header.getByRole('button', { name: 'Mode développeur' }).click();

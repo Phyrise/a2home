@@ -52,11 +52,11 @@ test('temps réel dans les deux sens : tâche, course, événement, virement', a
   // Virements : chacun coche le sien, l'autre le voit (même mois, champs différents).
   await go(al.page, 'Budget');
   await go(ac.page, 'Budget');
-  await transfer(al.page, 'AL').click();
-  await expect(transfer(ac.page, 'AL')).toHaveAttribute('aria-checked', 'true');
-  await transfer(ac.page, 'AC').click();
-  await expect(transfer(al.page, 'AC')).toHaveAttribute('aria-checked', 'true');
-  await expect(transfer(al.page, 'AL')).toHaveAttribute('aria-checked', 'true');
+  await transfer(al.page, 'Arthur').click();
+  await expect(transfer(ac.page, 'Arthur')).toHaveAttribute('aria-checked', 'true');
+  await transfer(ac.page, 'Alexia').click();
+  await expect(transfer(al.page, 'Alexia')).toHaveAttribute('aria-checked', 'true');
+  await expect(transfer(al.page, 'Arthur')).toHaveAttribute('aria-checked', 'true');
 
   // Les deux copies sont identiques, forêt comprise.
   await expect.poll(() => sameCopies(al.page, ac.page)).toBe(true);
@@ -82,9 +82,9 @@ test('hors ligne des deux côtés : fusion au retour, rien de perdu, forêt iden
   await expect(syncIndicator(ac.page)).toHaveAttribute('title', 'Hors ligne — tout est gardé');
 
   // Chacun ses gestes, et le même champ changé des deux côtés (salaire d'AL).
-  await transfer(al.page, 'AL').click();
+  await transfer(al.page, 'Arthur').click();
   await setEuros(al.page, 'salary-a', '2200');
-  await transfer(ac.page, 'AC').click();
+  await transfer(ac.page, 'Alexia').click();
   await setEuros(ac.page, 'salary-a', '2500');
   await go(al.page, 'Maison');
   await checkTask(al.page, 'Vider le lave-vaisselle');
@@ -109,8 +109,8 @@ test('hors ligne des deux côtés : fusion au retour, rien de perdu, forêt iden
     await expect(todo(page, 'Vider le lave-vaisselle')).toHaveCount(0);
     await expect(todo(page, 'Sortir les poubelles')).toHaveCount(0);
     await go(page, 'Budget');
-    await expect(transfer(page, 'AL')).toHaveAttribute('aria-checked', 'true');
-    await expect(transfer(page, 'AC')).toHaveAttribute('aria-checked', 'true');
+    await expect(transfer(page, 'Arthur')).toHaveAttribute('aria-checked', 'true');
+    await expect(transfer(page, 'Alexia')).toHaveAttribute('aria-checked', 'true');
   }
   // Le salaire est un champ du mois : AC est arrivée en dernier, sa valeur gagne partout.
   const salaryA = async (page: typeof al.page) => {

@@ -7,6 +7,7 @@
  * `syncedAt` (heure du serveur) et `updatedBy` (UID) sont ajoutés par le SDK,
  * comme pour toute écriture (règles : `stamped()`).
  */
+import { DEFAULT_HOUSEHOLD_NAMES } from '@a2/core';
 import type { MemberRole } from './allowlist';
 
 /** Version du modèle de données synchronisé (resynchronisation complète si elle change). */
@@ -14,7 +15,7 @@ export const HOUSEHOLD_SCHEMA = 1;
 /** Plus petite version d'app autorisée à écrire (§10 : ancien build en cache). */
 export const MIN_APP = 1;
 /** Noms affichés des deux rôles (ceux des réglages par défaut de l'app). */
-export const HOUSEHOLD_NAMES: Readonly<Record<MemberRole, string>> = Object.freeze({ a: 'AL', b: 'AC' });
+export const HOUSEHOLD_NAMES: Readonly<Record<MemberRole, string>> = DEFAULT_HOUSEHOLD_NAMES;
 
 export interface HouseholdDoc {
   names: Record<MemberRole, string>;
