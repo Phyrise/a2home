@@ -74,6 +74,38 @@ test('dans le Budget, la Noiraude entière reste au-dessus du contenu pendant la
   await page.screenshot({ path: testInfo.outputPath('noiraude-budget-390.png') });
 });
 
+test('dans le Budget, le corps et les yeux restent visibles si les sprites ne sont pas dessinés', async ({ page }, testInfo) => {
+  await page.addInitScript(() => {
+    const drawImage = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (image, ...coords: number[]) {
+      if (this.canvas.classList.contains('soot-stage__canvas') && image instanceof HTMLCanvasElement) return;
+      Reflect.apply(drawImage, this, [image, ...coords]);
+    };
+  });
+  await page.setViewportSize(PHONE);
+  await openApp(page, 'budget');
+  await devCall(page, 'Une Noiraude');
+  await expect.poll(() => stage(page).locator('canvas').evaluate((node) => {
+    const canvas = node as SootCanvas;
+    const director = canvas.noiraudes;
+    const s = director?.actors.find((a) => a.role === 'stray' && a.s.alpha > 0.95)?.s;
+    if (!director || !s) return false;
+
+    const { x, y } = s.body();
+    const { dpr } = director.layer.stats();
+    const cx = Math.round(x * dpr);
+    const cy = Math.round(y * dpr);
+    const radius = Math.max(3, Math.round(s.scale * dpr * 0.2));
+    const ctx = canvas.getContext('2d')!;
+    const center = ctx.getImageData(cx - 1, cy - 1, 3, 3).data;
+    const face = ctx.getImageData(cx - radius, cy - radius, radius * 2, radius * 2).data;
+    const opaqueCenter = center.filter((alpha, i) => i % 4 === 3 && alpha > 220).length;
+    const bright = face.filter((red, i) => i % 4 === 0 && red > 160 && face[i + 3]! > 200).length;
+    return opaqueCenter === 9 && bright >= 4;
+  }), { timeout: 7_000 }).toBe(true);
+  await page.screenshot({ path: testInfo.outputPath('noiraude-sans-sprites-390.png') });
+});
+
 /** Glisse un kompeitō du bocal jusqu'à (dx, dy) du bocal, puis le lâche. */
 async function dropTreat(page: Page, dx: number, dy: number) {
   const jar = page.getByTestId('konpeito-jar');
