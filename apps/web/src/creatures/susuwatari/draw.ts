@@ -1,8 +1,8 @@
 /**
  * Dessin d'une Noiraude à chaque image, sur la toile du calque :
- * ombre → pattes et bras (derrière le corps, limbs.ts) → halo → corps (une
- * ou deux images de frisottis) → yeux. Seulement des drawImage et quelques
- * traits fins ; tout ce qui est flou ou dense a été pré-rendu (sprites.ts).
+ * ombre → pattes et bras (derrière le corps, limbs.ts) → halo → corps → yeux.
+ * Le corps et le blanc des yeux ont un fond dessiné sur la toile. Les images
+ * pré-rendues (sprites.ts) apportent les frisottis, les flous et les reflets.
  * Toutes les proportions viennent de `SootSpriteParams` (params.ts).
  *
  * Le corps est dessiné dans son propre repère (centre du corps, inclinaison,
@@ -11,7 +11,7 @@
 import type { Susuwatari } from './creature';
 import { golden } from './gold';
 import { drawArms, drawLegs, type BodyMatrix } from './limbs';
-import type { SootSpriteParams } from './params';
+import { sootColor, withAlpha, type SootSpriteParams } from './params';
 import { FRAMES, shadow, type BodySprites } from './sprites';
 
 export interface DrawOptions {
@@ -73,6 +73,10 @@ function drawEyes(ctx: CanvasRenderingContext2D, s: Susuwatari, sp: BodySprites,
     if (o.night) ctx.drawImage(sp.glow, ex - sp.glow.width / 2, ey - sp.glow.height / 2);
     const open = 1 - s.blink * 0.94;
     const hh = h * open;
+    ctx.beginPath();
+    ctx.ellipse(ex, ey, w * 0.92, hh * 0.92, 0, 0, Math.PI * 2);
+    ctx.fillStyle = palette.eye[1];
+    ctx.fill();
     ctx.drawImage(sp.eye, ex - w - 1, ey - hh - 1, w * 2 + 2, hh * 2 + 2);
     if (open < 0.35) continue;
     // Pupille : petite, vers ce qu'elle regarde, tirée vers le nez (strabisme).
@@ -120,6 +124,18 @@ export function drawSusuwatari(ctx: CanvasRenderingContext2D, s: Susuwatari, sp:
   ctx.globalAlpha = A;
   if (!o.night) {
     if (sp.halo) ctx.drawImage(sp.halo, -half, -half, half * 2, half * 2);
+    // L'intérieur reste plein même si le navigateur n'affiche pas un sprite.
+    // Le bord et le duvet restent ceux du pré-rendu.
+    const r = (S / 2) * p.body.radius * 0.9;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, r, r * p.body.ratio, 0, 0, Math.PI * 2);
+    ctx.fillStyle = s.gold ? '#bd9044' : sootColor(p.body.darkness);
+    ctx.fill();
+    if (o.rim > 0 && p.glow.limbs > 0) {
+      ctx.lineWidth = 0.7;
+      ctx.strokeStyle = withAlpha(p.palette.rim, p.glow.limbs * o.rim);
+      ctx.stroke();
+    }
     // Corps : deux images voisines de frisottis (le corps « vit »). La
     // fourrure se pose un moment (hold) puis ondule vers l'image suivante,
     // fondue par union (la suivante apparaît, puis la première s'efface :
