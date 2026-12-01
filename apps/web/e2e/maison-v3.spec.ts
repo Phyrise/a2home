@@ -46,7 +46,7 @@ async function openMenu(page: Page, title: string) {
 }
 
 test.describe('Maison V3 — prendre soin ensemble', () => {
-  test('tour à tour : « Tour d’AL », puis la semaine suivante revient à AC', async ({ page }) => {
+  test('tour à tour : « Tour d’Arthur », puis la semaine suivante revient à Alexia', async ({ page }) => {
     await openApp(page, 'maison');
     // Le choix « Tour à tour » n'apparaît qu'avec une personne.
     await page.getByRole('button', { name: 'Ajouter une tâche', exact: true }).first().click();
@@ -55,13 +55,13 @@ test.describe('Maison V3 — prendre soin ensemble', () => {
     await expect(draft.getByRole('switch', { name: 'Tour à tour' })).toHaveCount(0);
     await draft.locator('#task-who-a').check();
     await expect(draft.getByRole('switch', { name: 'Tour à tour' })).toBeVisible();
-    await expect(draft.getByText('On alterne à chaque fois, en commençant par AL')).toBeVisible();
+    await expect(draft.getByText('On alterne à chaque fois, en commençant par Arthur')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(draft).toBeHidden();
 
     await addTask(page, 'Sortir les poubelles', 'a', 'weekly', { rotation: true, effort: 2 });
     const row = todayRow(page, 'Sortir les poubelles');
-    await expect(row).toContainText('Tour d’AL');
+    await expect(row).toContainText('Tour d’Arthur');
     await expect.poll(async () => (await persisted(page)).chores.tasks[0]).toMatchObject({ rotation: true, effort: 2, assignee: 'a' });
 
     await page.getByRole('checkbox', { name: 'Sortir les poubelles', exact: true }).click();
@@ -92,7 +92,7 @@ test.describe('Maison V3 — prendre soin ensemble', () => {
 
     // Tâche libre : AC s'en est occupé (correction depuis le toast) → doneBy, merci de Jiji.
     await page.getByRole('checkbox', { name: 'Appeler le plombier', exact: true }).click();
-    await expect(doneToast(page)).toContainText('Fait par AL');
+    await expect(doneToast(page)).toContainText('Fait par Arthur');
     await pickWho(page, 'b');
     await expect(page.locator('.cbubble__name')).toHaveText('Jiji');
     await expect(todayRow(page, 'Appeler le plombier')).toHaveCount(0, { timeout: 5_000 });
@@ -111,16 +111,16 @@ test.describe('Maison V3 — prendre soin ensemble', () => {
     await page.getByRole('button', { name: /Fait aujourd’hui/ }).click();
     const doneRow = page.locator('.task-list--done .task-row').filter({ hasText: 'Arroser les plantes' });
     await expect(doneRow).toContainText('coup de main');
-    await expect(doneRow).toContainText('AL');
+    await expect(doneRow).toContainText('Arthur');
 
     // Équilibre : la corvée pèse du côté d'AL, qui l'a faite.
-    await expect(page.locator('.balance .balance__title')).toHaveText('AL a beaucoup porté : et si AC prenait le relais ?');
+    await expect(page.locator('.balance .balance__title')).toHaveText('Arthur a beaucoup porté : et si Alexia prenait le relais ?');
 
     // Historique : AL.
     await page.getByRole('button', { name: 'Historique de la maison', exact: true }).click();
     const history = sheet(page, 'Historique de la maison');
     const entry = history.locator('.history-entry').filter({ hasText: 'Arroser les plantes' });
-    await expect(entry.locator('.history-entry__meta')).toContainText('AL');
+    await expect(entry.locator('.history-entry__meta')).toContainText('Arthur');
     await expect(entry.locator('.companion--a')).toHaveCount(1);
   });
 
@@ -185,7 +185,7 @@ test.describe('Maison V3 — prendre soin ensemble', () => {
     // AC a porté une corvée : phrase bienveillante, jamais de chiffre, et une
     // suggestion applicable en un geste (annulable).
     const balance = page.locator('.balance');
-    await expect(balance.locator('.balance__title')).toHaveText('AC a beaucoup porté : et si AL prenait le relais ?');
+    await expect(balance.locator('.balance__title')).toHaveText('Alexia a beaucoup porté : et si Arthur prenait le relais ?');
     await expect(balance).not.toContainText(/\d/);
     const suggestion = balance.locator('.suggestion').filter({ hasText: 'Nettoyer le four' });
     await expect(suggestion).toContainText('tour à tour');

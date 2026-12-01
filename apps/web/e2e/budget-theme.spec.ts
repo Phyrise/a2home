@@ -51,7 +51,7 @@ async function revealNearNoFace(page: Page, testId: string) {
   await expect(noFace(page)).toBeInViewport();
 }
 
-/** Repère de fin de mois : projection rapportée au plus grand des versements (AL + AC) et des dépenses. */
+/** Repère de fin de mois : projection rapportée au plus grand des versements (Arthur + Alexia) et des dépenses. */
 async function ratio(page: Page): Promise<number> {
   return page.evaluate(() => {
     const parse = (id: string) => {
@@ -74,7 +74,7 @@ test.describe('Budget — univers Chihiro', () => {
     expect(Math.abs(mark - (await ratio(page)))).toBeLessThan(0.01);
     // Rien de coché, premier mois : le compte est à 0, la rigole attend son or.
     await expect(page.locator('.gold-gauge')).toHaveAttribute('data-fill', '0.000');
-    await page.getByRole('checkbox', { name: 'Virement d’AL fait', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Virement d’Arthur fait', exact: true }).click();
     await expect(page.locator('.gold-gauge__nugget.is-on').first()).toBeVisible();
 
     await salaries(page, '2000', '3000');
@@ -164,7 +164,7 @@ test.describe('Budget — univers Chihiro', () => {
     // Un virement : le compte monte, les pépites volent jusqu'à lui, il mâche et s'arrondit.
     const before = await full();
     await revealNearNoFace(page, 'pay-transfer-a');
-    await page.getByRole('checkbox', { name: 'Virement d’AL fait', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Virement d’Arthur fait', exact: true }).click();
     await expect(page.locator('.nugget-flight')).toHaveCount(1);
     await expect(page.locator('.nugget-flight img')).not.toHaveCount(0);
     await expect(noFace(page)).toHaveClass(/is-eating/);
@@ -260,7 +260,7 @@ test.describe('Budget — univers Chihiro', () => {
     await openApp(page, 'budget');
     await salaries(page, '2200', '3000');
     await revealNearNoFace(page, 'pay-transfer-a');
-    await page.getByRole('checkbox', { name: 'Virement d’AL fait', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Virement d’Arthur fait', exact: true }).click();
     await expect(noFace(page)).toHaveClass(/is-eating/);
     await expect(page.locator('.nugget-flight')).toHaveCount(0);
   });

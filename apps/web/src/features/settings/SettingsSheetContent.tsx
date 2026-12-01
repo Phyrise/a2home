@@ -115,7 +115,7 @@ function PersonSettingsCard({ person, settings, canPick }: { person: 'A' | 'B'; 
   const companion = companionProfile(ids[who]);
   const [picking, setPicking] = useState(false);
   const [draftName, setDraftName] = useState<string | null>(null);
-  const [nameSaved, setNameSaved] = useState(false);
+  const [savedName, setSavedName] = useState<string | null>(null);
   const name = draftName ?? settings.name;
   const cleanName = name.replace(/\s+/gu, ' ').trim();
   const canRename = cleanName !== '' && cleanName !== settings.name;
@@ -142,7 +142,7 @@ function PersonSettingsCard({ person, settings, canPick }: { person: 'A' | 'B'; 
             event.preventDefault();
             if (canRename && renamePerson(person, cleanName)) {
               setDraftName(null);
-              setNameSaved(true);
+              setSavedName(cleanName);
             }
           }}>
             <TextField
@@ -150,7 +150,7 @@ function PersonSettingsCard({ person, settings, canPick }: { person: 'A' | 'B'; 
               label={`Pseudo (compagnon ${companion.name})`}
               labelVisible={false}
               value={name}
-              onChange={(value) => { setDraftName(value); setNameSaved(false); }}
+              onChange={(value) => { setDraftName(value); setSavedName(null); }}
               maxLength={24}
               enterKeyHint="done"
               appearance="large"
@@ -162,7 +162,7 @@ function PersonSettingsCard({ person, settings, canPick }: { person: 'A' | 'B'; 
               </label>
             )}
           </form>
-          {nameSaved && <p className="settings-person__saved" role="status">Pseudo mis à jour</p>}
+          {savedName === settings.name && <p className="settings-person__saved" role="status">Pseudo mis à jour</p>}
           <p className="settings-person__companion" aria-hidden="true">
             avec {companion.name}
           </p>
@@ -210,7 +210,7 @@ export function SettingsSheetContent() {
   const { mode, link } = useSync();
   const [adding, setAdding] = useState(false);
   const [confirmReset2, setConfirmReset2] = useState(false);
-  const [removedExpense, setRemovedExpense] = useState('');
+  const [removedExpense, setRemovedExpense] = useState<{ id: string; label: string } | null>(null);
 
   if (state === null) return null;
   const settings = state.settings;
@@ -264,11 +264,13 @@ export function SettingsSheetContent() {
               const expense = settings.recurringExpenses.find((e) => e.id === id);
               if (!expense) return;
               removeRecurringExpense(id);
-              setRemovedExpense(`« ${expense.label} » retirée des dépenses récurrentes.`);
+              setRemovedExpense({ id, label: expense.label });
             }}
           />
         )}
-        {removedExpense && <p className="settings-section__desc" role="status">{removedExpense}</p>}
+        {removedExpense && !settings.recurringExpenses.some((expense) => expense.id === removedExpense.id) && (
+          <p className="settings-section__desc" role="status">{`« ${removedExpense.label} » retirée des dépenses récurrentes.`}</p>
+        )}
         {adding ? (
           <ExpenseAddForm idPrefix="rec" names={settings} onAdd={addRecurringExpense} onClose={() => setAdding(false)} />
         ) : (

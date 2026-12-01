@@ -86,7 +86,13 @@ describe('migrateState (dispatch de versions)', () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.state.schemaVersion).toBe(2);
-      expectBudgetDeeplyIdentical(result.state, v1Basic);
+      const settings = {
+        ...v1Basic.settings,
+        personA: { ...v1Basic.settings.personA, name: 'Arthur' },
+        personB: { ...v1Basic.settings.personB, name: 'Alexia' },
+      };
+      expectBudgetDeeplyIdentical(result.state, { ...v1Basic, settings });
+      expect(result.state.household.people).toEqual([{ id: 'a', name: 'Arthur' }, { id: 'b', name: 'Alexia' }]);
     }
   });
 

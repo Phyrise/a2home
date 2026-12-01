@@ -37,7 +37,7 @@ test.describe('Saisie au pavé (AmountPad)', () => {
     await setEuros(page, 'salary-a', '2200');
 
     await page.locator('#salary-a-value').click();
-    const pad = page.getByRole('dialog', { name: 'Salaire d’AL', exact: true });
+    const pad = page.getByRole('dialog', { name: 'Salaire d’Arthur', exact: true });
     const display = pad.getByTestId('amount-pad-display');
     await expect(display).toBeFocused();
     // Aucun champ texte : le clavier du téléphone ne s'ouvre pas.
@@ -111,7 +111,7 @@ test.describe('Paiements du mois et compte commun', () => {
     const progress = page.getByTestId('payments-progress');
     await expect(progress).toHaveText('0 sur 7 payés');
 
-    const transferA = page.getByRole('checkbox', { name: 'Virement d’AL fait', exact: true });
+    const transferA = page.getByRole('checkbox', { name: 'Virement d’Arthur fait', exact: true });
     await transferA.click();
     await expect(transferA).toHaveAttribute('aria-checked', 'true');
     await expect(progress).toHaveText('1 sur 7 payés');
@@ -134,12 +134,12 @@ test.describe('Paiements du mois et compte commun', () => {
     // Les cases repartent de zéro le mois suivant.
     await page.getByRole('button', { name: 'Mois suivant', exact: true }).click();
     await expect(progress).toHaveText('0 sur 7 payés');
-    await expect(page.getByRole('checkbox', { name: 'Virement d’AL fait', exact: true })).toHaveAttribute('aria-checked', 'false');
+    await expect(page.getByRole('checkbox', { name: 'Virement d’Arthur fait', exact: true })).toHaveAttribute('aria-checked', 'false');
   });
 
   test('dépense personnelle, remboursement après un virement et report du payeur récurrent', async ({ page }, testInfo) => {
     await openApp(page, 'budget');
-    await page.getByRole('checkbox', { name: 'Virement d’AC fait', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Virement d’Alexia fait', exact: true }).click();
     await expect(page.getByTestId('balance-now')).toHaveText(euros(120_000));
 
     const payer = page.getByRole('combobox', { name: 'Payé depuis — Loyer + charges' });
@@ -206,7 +206,7 @@ test.describe('Paiements du mois et compte commun', () => {
     await openApp(page, 'budget');
     await setEuros(page, 'salary-a', '2200');
     await setEuros(page, 'salary-b', '3000');
-    await page.getByRole('checkbox', { name: 'Virement d’AL fait', exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Virement d’Arthur fait', exact: true }).click();
     await expect(page.getByTestId('balance-now')).toHaveText(euros(88_000));
 
     const recalibrate = page.getByRole('button', { name: 'Recaler sur le compte', exact: true });

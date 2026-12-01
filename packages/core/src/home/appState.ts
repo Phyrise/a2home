@@ -17,7 +17,7 @@
  */
 
 import { currentMonthKey } from '../months.js';
-import { defaultSettings, validatePersistedState } from '../state.js';
+import { DEFAULT_HOUSEHOLD_NAMES, defaultSettings, validatePersistedState } from '../state.js';
 import { normalizeMonthIncome } from '../income.js';
 import type { PersistedStateInput } from '../types.js';
 import { validateBudgetBalance } from '../accountBalance.js';
@@ -131,6 +131,25 @@ export function emptyAppState(): AppState {
     chores: { tasks: [], completions: [] },
     forest: emptyForest(),
     groceries: { items: [] },
+  };
+}
+
+/** Remplace les anciens défauts du foyer à la lecture, en gardant les autres pseudos. */
+export function withCurrentDefaultNames(app: AppState): AppState {
+  const { personA, personB } = app.budget.settings;
+  const a = personA.id === 'a' && personA.name === 'AL' ? { ...personA, name: DEFAULT_HOUSEHOLD_NAMES.a } : personA;
+  const b = personB.id === 'b' && personB.name === 'AC' ? { ...personB, name: DEFAULT_HOUSEHOLD_NAMES.b } : personB;
+  if (a === personA && b === personB) return app;
+  return {
+    ...app,
+    household: {
+      ...app.household,
+      people: app.household.people.map((person) => ({
+        ...person,
+        name: person.id === a.id ? a.name : b.name,
+      })),
+    },
+    budget: { ...app.budget, settings: { ...app.budget.settings, personA: a, personB: b } },
   };
 }
 
@@ -648,10 +667,11 @@ export function migrateState(
     if (version === 1) {
       const v1 = validatePersistedState(value);
       if (!v1.ok) return { ok: false, reason: v1.reason };
-      return { ok: true, state: migrateV1toV2(v1.state) };
+      return { ok: true, state: withCurrentDefaultNames(migrateV1toV2(v1.state)) };
     }
     if (version === 2) {
-      return validateAppState(value);
+      const checked = validateAppState(value);
+      return checked.ok ? { ok: true, state: withCurrentDefaultNames(checked.state) } : checked;
     }
     return { ok: false, reason: 'unknown-schema-version' };
   } catch {

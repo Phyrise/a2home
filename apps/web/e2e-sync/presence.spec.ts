@@ -19,7 +19,7 @@ test.beforeEach(async () => {
 const navButton = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Modules de la maison' }).getByRole('button', { name, exact: true });
 
-test('AL change d’onglet : AC voit Jiji sur l’icône ; même onglet : coucou', async ({ browser }) => {
+test('Arthur change d’onglet : Alexia voit Jiji sur l’icône ; même onglet : coucou', async ({ browser }) => {
   const { al, ac } = await twoPhones(browser);
   await go(ac.page, 'Budget');
   await go(al.page, 'Maison');
@@ -37,9 +37,9 @@ test('AL change d’onglet : AC voit Jiji sur l’icône ; même onglet : coucou
 
   // Même onglet : chacun voit le compagnon de l'autre entrer sur la barre du bas (V5.2).
   await go(al.page, 'Budget');
-  const toAl = ac.page.getByRole('button', { name: 'Coucou à AL' });
+  const toAl = ac.page.getByRole('button', { name: 'Coucou à Arthur' });
   await expect(toAl).toBeVisible();
-  await expect(al.page.getByRole('button', { name: 'Coucou à AC' })).toBeVisible();
+  await expect(al.page.getByRole('button', { name: 'Coucou à Alexia' })).toBeVisible();
   await expect(ac.page.getByTestId('partner-avatar')).toHaveCount(1);
   // Il a fini d'entrer (sinon il est encore hors de l'écran) et il est à portée de doigt.
   await expect(ac.page.getByTestId('partner-avatar')).not.toHaveAttribute('data-phase', 'enter', { timeout: 8_000 });
@@ -47,10 +47,10 @@ test('AL change d’onglet : AC voit Jiji sur l’icône ; même onglet : coucou
 
   // Coucou d'AC (toucher Jiji) : Jiji saute avec un ♡ chez AC ; chez AL, son
   // Jiji saute dans l'en-tête et Calcifer (l'avatar d'AC) fait coucou.
-  await toAl.click({ force: true });
+  await toAl.press('Enter');
   await expect(ac.page.getByTestId('partner-avatar-heart')).toBeVisible();
   await expect(al.page.locator('.presence.is-poked .presence__heart')).toBeVisible();
-  await expect(al.page.getByRole('status').filter({ hasText: 'Coucou de AC' })).toHaveCount(1);
+  await expect(al.page.getByRole('status').filter({ hasText: 'Coucou d’Alexia' })).toHaveCount(1);
   await expect(al.page.locator('[data-testid="partner-avatar"][data-react="wave"]')).toHaveCount(1);
 
   // AL ferme l'app (arrière-plan) : il n'est plus là chez AC.
@@ -72,9 +72,9 @@ test('bocal partagé : la somme des gestes des deux, sans double compte', async 
   await expect(count(ac.page)).toHaveText('20');
 
   // Chacun coche son virement : +1 chacun, le virement de l'autre reçu n'ajoute rien.
-  await transfer(al.page, 'AL').click();
+  await transfer(al.page, 'Arthur').click();
   await expect(count(ac.page)).toHaveText('21');
-  await transfer(ac.page, 'AC').click();
+  await transfer(ac.page, 'Alexia').click();
   await expect(count(al.page)).toHaveText('22');
   await expect(count(ac.page)).toHaveText('22');
 
@@ -84,7 +84,7 @@ test('bocal partagé : la somme des gestes des deux, sans double compte', async 
   await closePhones(al, ac);
 });
 
-test('V5.6 : AL choisit Teto dans ses Réglages, AC voit Teto (tête, avatar) et ne peut plus le prendre', async ({ browser }) => {
+test('V5.6 : Arthur choisit Teto dans ses Réglages, Alexia voit Teto (tête, avatar) et ne peut plus le prendre', async ({ browser }) => {
   const { al, ac } = await twoPhones(browser);
   await go(ac.page, 'Budget');
   await go(al.page, 'Maison');

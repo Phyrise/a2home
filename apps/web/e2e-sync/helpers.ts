@@ -73,6 +73,17 @@ export async function readDoc(path: string): Promise<Record<string, unknown> | n
   return fields(body.fields ?? {});
 }
 
+
+/** Remplace un document directement dans la base de test. */
+export async function replaceEmulatorDoc(path: string, values: Record<string, Value>): Promise<void> {
+  const res = await fetch(`${DOCS}/${path}`, {
+    method: 'PATCH',
+    headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ fields: { ...values, syncedAt: { timestampValue: new Date().toISOString() } } }),
+  });
+  expect(res.ok).toBe(true);
+}
+
 /** Comptes connus de l'émulateur Auth. */
 export async function authUsers(): Promise<Array<{ localId: string; email?: string }>> {
   const res = await fetch(`${AUTH}/identitytoolkit.googleapis.com/v1/projects/${PROJECT}/accounts:query`, {

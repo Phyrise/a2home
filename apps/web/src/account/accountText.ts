@@ -1,5 +1,4 @@
 /** Les mots du compte (V5) : peu, doux, en français. */
-import type { MemberRole } from '../sync/allowlist';
 import type { SyncStatus } from '../sync/firebase/types';
 import type { AccountNotice, HouseholdStatus } from './accountModel';
 
@@ -11,14 +10,6 @@ export const NOTICE_TEXT: Record<AccountNotice, string> = {
   failed: 'La connexion n’a pas abouti.',
   'ios-later': 'Depuis l’app installée sur iPhone, la connexion arrive bientôt.',
 };
-
-/** Prénoms du foyer (comptes Google) : AL, AC. */
-const ROLE_NAME: Record<MemberRole, string> = { a: 'AL', b: 'AC' };
-
-/** Qui l'on est dans l'app : « AL · Jiji » (V5.6 : avec le compagnon choisi). */
-export function roleText(role: MemberRole, companionName: string): string {
-  return `${ROLE_NAME[role]} · ${companionName}`;
-}
 
 export const HOUSEHOLD_TEXT: Record<HouseholdStatus, string> = {
   pending: 'Foyer : un instant…',

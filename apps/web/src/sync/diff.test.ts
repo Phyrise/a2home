@@ -186,10 +186,10 @@ describe('diffToOps — écritures minimales, et la projection redonne l’état
     const p = phone();
     const rename = p.act((s) => ({
       ...s,
-      household: { people: [{ id: 'a', name: 'Arthur' }, s.household.people[1]!] },
-      budget: { ...s.budget, settings: { ...s.budget.settings, personA: { ...s.budget.settings.personA, name: 'Arthur' } } },
+      household: { people: [{ id: 'a', name: 'Arty' }, s.household.people[1]!] },
+      budget: { ...s.budget, settings: { ...s.budget.settings, personA: { ...s.budget.settings.personA, name: 'Arty' } } },
     }));
-    expect(rename).toEqual([{ kind: 'merge', collection: 'settings', id: 'budget', fields: [[['personA', 'name'], 'Arthur'], [['updatedAt'], iso]] }]);
+    expect(rename).toEqual([{ kind: 'merge', collection: 'settings', id: 'budget', fields: [[['personA', 'name'], 'Arty'], [['updatedAt'], iso]] }]);
     const balance = p.act((s) => ({ ...s, budget: recordBalanceCorrection(s.budget, '2026-10', 99_000, { id: 'bal-10', recordedAt: iso }) }));
     expect(balance[0]).toMatchObject({ kind: 'set', collection: 'balanceCorrections', id: '2026-10', data: { id: 'bal-10', balanceCents: 99_000 } });
     const lantern = p.act((s) => ({ ...s, focus: selectLantern(s.focus, 'kasuga-moss').focus }));

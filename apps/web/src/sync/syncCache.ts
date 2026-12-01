@@ -8,7 +8,7 @@
  * Présente = ce téléphone a rejoint le foyer (plus d'écran de choix).
  */
 
-import { validateAppState, type AppState, type Role } from '@a2/core';
+import { validateAppState, withCurrentDefaultNames, type AppState, type Role } from '@a2/core';
 import { COLLECTIONS, isPlainRecord, type CollectionName } from './docs';
 
 export const SYNC_STORAGE_KEY = 'a2home:sync:v1';
@@ -62,7 +62,7 @@ export function parseSyncCache(text: string | null): SyncCache | null {
       version: 1,
       householdId: raw.householdId,
       role: raw.role,
-      state: state.state,
+      state: withCurrentDefaultNames(state.state),
       cursors,
       syncedAt: finite(raw.syncedAt) ? raw.syncedAt : null,
       schema: finite(raw.schema) ? raw.schema : 0,

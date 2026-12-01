@@ -4,9 +4,10 @@
  * Une saisie invalide ne touche jamais l'état.
  * Le Budget utilise désormais « Ce mois-ci » (MonthLedger, montants au pavé).
  */
-import type { ExpensePayer, MonthRecord } from '@a2/core';
+import { parseEurosInput, type ExpensePayer, type MonthRecord } from '@a2/core';
 import { useRef, useState } from 'react';
-import { AmountField, AmountInput, Button, IconButton, InlineTextField, TextField } from '../../ui';
+import { AmountField, Button, IconButton, InlineTextField, TextField } from '../../ui';
+import { EURO_ERROR_MESSAGES } from '../../ui/AmountInput';
 import { ExpensePayerField, type PayerNames } from './ExpensePayerField';
 
 export function ExpenseEditorList({
@@ -68,21 +69,18 @@ export function ExpenseAddForm({
   onClose: () => void;
 }) {
   const [label, setLabel] = useState('');
-  const [cents, setCents] = useState(0);
+  const [amount, setAmount] = useState('0');
   const [payer, setPayer] = useState<ExpensePayer>('common');
-  const [amountValid, setAmountValid] = useState(true);
-  const [amountKey, setAmountKey] = useState(0);
   const labelRef = useRef<HTMLInputElement>(null);
-  const canAdd = label.trim() !== '' && amountValid;
+  const parsedAmount = parseEurosInput(amount);
+  const cleanLabel = label.trim();
 
   const submit = () => {
-    if (!canAdd) return;
-    onAdd(label.trim(), cents, payer);
+    if (cleanLabel === '' || !parsedAmount.ok) return;
+    onAdd(cleanLabel, parsedAmount.cents, payer);
     setLabel('');
-    setCents(0);
+    setAmount('0');
     setPayer('common');
-    setAmountValid(true);
-    setAmountKey((k) => k + 1);
     labelRef.current?.focus();
   };
 
@@ -116,14 +114,14 @@ export function ExpenseAddForm({
         }}
         className="expense-add__label"
       />
-      <AmountInput
-        key={amountKey}
+      <TextField
         id={`${idPrefix}-add-amount`}
         label="Montant"
-        valueCents={cents}
-        onCommit={setCents}
-        onValidityChange={setAmountValid}
-        onEnter={submit}
+        value={amount}
+        onChange={setAmount}
+        inputMode="numeric"
+        enterKeyHint="done"
+        error={amount !== '' && !parsedAmount.ok ? EURO_ERROR_MESSAGES[parsedAmount.reason] : undefined}
         className="expense-add__amount"
       />
       <ExpensePayerField id={`${idPrefix}-add-payer`} names={names} value={payer} onChange={setPayer} />
@@ -131,7 +129,7 @@ export function ExpenseAddForm({
         <Button variant="ghost" onClick={onClose}>
           Fermer
         </Button>
-        <Button type="submit" variant="primary" icon="plus" disabled={!canAdd} className="expense-add__submit">
+        <Button type="submit" variant="primary" icon="plus" disabled={cleanLabel === '' || !parsedAmount.ok} className="expense-add__submit">
           Ajouter
         </Button>
       </div>

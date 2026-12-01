@@ -1,3 +1,4 @@
+import { DEFAULT_HOUSEHOLD_NAMES } from '@a2/core';
 /**
  * Labo du monde (dev seulement, servi par le serveur de dev : /a2home/world-lab.html).
  * Contrôles : stade, humeur, pause, lumières ±, pulse (fort), gardien,
@@ -42,7 +43,7 @@ const MOODS: Mood[] = ['quiet', 'peaceful', 'lively', 'flourishing'];
 const MOOD_FR: Record<Mood, string> = { quiet: 'calme', peaceful: 'paisible', lively: 'vive', flourishing: 'florissante' };
 const SEASONS: (Season | 'auto')[] = ['auto', 'spring', 'summer', 'autumn', 'winter'];
 const SEASON_FR: Record<Season | 'auto', string> = { auto: 'auto', spring: 'printemps', summer: 'été', autumn: 'automne', winter: 'hiver' };
-const WHO_FR: Record<Who, string> = { a: 'AL', b: 'AC', both: 'ensemble', unassigned: '—' };
+const WHO_FR: Record<Who, string> = { a: DEFAULT_HOUSEHOLD_NAMES.a, b: DEFAULT_HOUSEHOLD_NAMES.b, both: 'ensemble', unassigned: '—' };
 const MODELS = ['kasuga-moss', 'yukimi', 'oribe', 'kotoji', 'tachi-carved', 'ancient-shrine', 'spirit-light'];
 
 function readSettings(): LabSettings {

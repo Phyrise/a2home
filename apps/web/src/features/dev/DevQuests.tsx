@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { QUEST_SPOTS, QUEST_TAB, localDateKey, questOfDay, type QuestKind } from '@a2/core';
 import { useShell } from '../../app/ShellContext';
 import { questMemory } from '../quests/questMemory';
+import { useHouseholdNames } from '../../state/useHouseholdNames';
 import { useApp } from '../../state/store';
 import { Button, useToast } from '../../ui';
 
@@ -23,6 +24,7 @@ const CLOSE_MS = 320;
 
 export function DevQuests({ onClose }: { onClose: () => void }) {
   const { appState, today, me, spawnQuest, helpQuest } = useApp();
+  const names = useHouseholdNames();
   const { setModule } = useShell();
   const toast = useToast();
   const [spot, setSpot] = useState<number | undefined>(undefined);
@@ -57,7 +59,7 @@ export function DevQuests({ onClose }: { onClose: () => void }) {
         Quêtes à deux
       </h3>
       <p className="dev-section__lead">
-        {me !== null ? 'Écrite dans le foyer partagé : elle apparaît chez les deux.' : 'Invité : locale, touchez comme AL puis AC.'}
+        {me !== null ? 'Écrite dans le foyer partagé : elle apparaît chez les deux.' : `Invité : locale, touchez comme ${names.a} puis ${names.b}.`}
       </p>
       <div className="dev-actions" role="group" aria-label="Emplacement">
         {[undefined, ...Array.from({ length: QUEST_SPOTS }, (_, i) => i)].map((s) => (
@@ -76,10 +78,10 @@ export function DevQuests({ onClose }: { onClose: () => void }) {
       {me === null && current !== null && (
         <div className="dev-actions">
           <Button size="sm" variant="quiet" disabled={current.helpers.a !== undefined} onClick={() => helpAs('a')}>
-            Aide AL
+            Aide {names.a}
           </Button>
           <Button size="sm" variant="quiet" disabled={current.helpers.b !== undefined} onClick={() => helpAs('b')}>
-            Aide AC
+            Aide {names.b}
           </Button>
         </div>
       )}

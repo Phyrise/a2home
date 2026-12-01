@@ -55,8 +55,8 @@ test('« Mon agenda » : lien Google prérempli ; export .ics depuis les Réglag
   expect(ics).toContain('DTSTART:20261010T200000\r\n');
   expect(ics).toContain('LOCATION:Montreuil\\, 93\r\n');
   // Anniversaires d'AL et d'AC (Réglages), annuels.
-  expect(ics).toContain('SUMMARY:Anniversaire d’AL\r\n');
-  expect(ics).toContain('SUMMARY:Anniversaire d’AC\r\n');
+  expect(ics).toContain('SUMMARY:Anniversaire d’Arthur\r\n');
+  expect(ics).toContain('SUMMARY:Anniversaire d’Alexia\r\n');
   expect(ics.match(/RRULE:FREQ=YEARLY/g)).toHaveLength(2);
   expect(errors).toEqual([]);
 });

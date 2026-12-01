@@ -9,7 +9,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { playCue } from '../app/sound/play';
 import { useShell } from '../app/ShellContext';
-import { HOUSEHOLD_NAMES } from '../sync/household';
+import { deName } from '../features/fetes/names';
+import { useHouseholdNames } from '../state/useHouseholdNames';
 import { Companion, cx } from '../ui';
 import { companionProfile, useCompanionIds } from '../ui/companions';
 import { useLive } from './LiveContext';
@@ -18,6 +19,7 @@ import './presence.css';
 const HEART_MS = 2_400;
 
 export function HeaderPresence() {
+  const names = useHouseholdNames();
   const { me, partner, pokesReceived } = useLive();
   const { prefs } = useShell();
   const calm = prefs.forestMotion === 'still';
@@ -48,7 +50,7 @@ export function HeaderPresence() {
         </span>
       </span>
       <span className="visually-hidden" role="status">
-        {`Coucou de ${HOUSEHOLD_NAMES[partner]}`}
+        {`Coucou ${deName(names[partner])}`}
       </span>
     </div>
   );

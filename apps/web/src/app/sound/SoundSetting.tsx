@@ -1,3 +1,4 @@
+import { DEFAULT_HOUSEHOLD_NAMES } from '@a2/core';
 /**
  * Ligne de réglage « Petits sons » (aide courte, V4.2) : interrupteur + bouton
  * « Écouter », qui fait entendre, à chaque appui, un exemple différent (tâche d'AL, d'AC,
@@ -51,8 +52,8 @@ export function SoundSetting() {
   const [heard, setHeard] = useState<string | null>(null);
 
   const people = appState?.household.people ?? [];
-  const nameA = people.find((p) => p.id === 'a')?.name ?? 'AL';
-  const nameB = people.find((p) => p.id === 'b')?.name ?? 'AC';
+  const nameA = people.find((p) => p.id === 'a')?.name ?? DEFAULT_HOUSEHOLD_NAMES.a;
+  const nameB = people.find((p) => p.id === 'b')?.name ?? DEFAULT_HOUSEHOLD_NAMES.b;
 
   const toggle = (on: boolean) => {
     setSoundEnabled(on);

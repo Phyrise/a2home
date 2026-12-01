@@ -176,7 +176,7 @@ test.describe('Calendrier — parcours', () => {
     await expect(headings.filter({ hasText: 'Vendredi 8 janvier 2027' })).toHaveCount(1);
     await expect(headings.filter({ hasText: /^Dimanche 27 décembre$/ })).toHaveCount(1);
     await expect(upcoming.getByRole('button', { name: /Dîner du Nouvel An chinois/ })).toHaveAttribute('aria-label', /vendredi 8 janvier 2027/);
-    await expect(upcoming.getByRole('button', { name: /Anniversaire d’AC/ })).toHaveAttribute('aria-label', /dimanche 27 décembre,/);
+    await expect(upcoming.getByRole('button', { name: /Anniversaire d’Alexia/ })).toHaveAttribute('aria-label', /dimanche 27 décembre,/);
     // Mobile : le titre tient sur la largeur.
     const overflow = await upcoming.evaluate((el) => el.scrollWidth > el.clientWidth);
     expect(overflow).toBe(false);

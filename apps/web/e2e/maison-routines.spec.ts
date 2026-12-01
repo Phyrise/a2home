@@ -15,10 +15,10 @@ test('une tâche sans urgence a sa liste et peut être prise en charge', async (
   await expect(page.getByRole('list', { name: 'Tâches d’aujourd’hui' }).getByText('Trier les photos')).toHaveCount(0);
 
   await someday.getByRole('button', { name: /Options.*Trier les photos/u }).click();
-  await sheet(page, 'Trier les photos').getByRole('button', { name: 'AL s’en occupe', exact: true }).click();
-  await expect(someday.getByText('AL s’en occupe')).toBeVisible();
+  await sheet(page, 'Trier les photos').getByRole('button', { name: 'Arthur s’en occupe', exact: true }).click();
+  await expect(someday.getByText('Arthur s’en occupe')).toBeVisible();
   await page.reload();
-  await expect(someday.getByText('AL s’en occupe')).toBeVisible();
+  await expect(someday.getByText('Arthur s’en occupe')).toBeVisible();
   await someday.getByRole('checkbox', { name: 'Trier les photos' }).click();
   await expect(someday.getByRole('checkbox', { name: 'Trier les photos' })).toHaveCount(0);
   await page.getByText('Fait aujourd’hui', { exact: true }).click();

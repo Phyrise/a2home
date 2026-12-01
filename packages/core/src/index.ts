@@ -97,6 +97,7 @@ export type { AccountCompanions, CompanionId, CompanionRole } from './companions
 
 export {
   defaultSettings,
+  DEFAULT_HOUSEHOLD_NAMES,
   createMonthRecord,
   emptyState,
   ensureMonth,
