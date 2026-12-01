@@ -1,13 +1,12 @@
 /**
  * Listes de dépenses éditables en place des Réglages (dépenses récurrentes) :
- * renommer, montant (− / + à l'euro, toucher pour saisir), retirer, ajouter.
+ * renommer, modifier le montant au pavé, retirer, ajouter.
  * Une saisie invalide ne touche jamais l'état.
  * Le Budget utilise désormais « Ce mois-ci » (MonthLedger, montants au pavé).
  */
 import type { ExpensePayer, MonthRecord } from '@a2/core';
 import { useRef, useState } from 'react';
-import { AmountInput, Button, EuroStepper, IconButton, InlineTextField, TextField, cx } from '../../ui';
-import { Konpeito } from './chihiro/Susuwatari';
+import { AmountField, AmountInput, Button, IconButton, InlineTextField, TextField } from '../../ui';
 import { ExpensePayerField, type PayerNames } from './ExpensePayerField';
 
 export function ExpenseEditorList({
@@ -18,7 +17,6 @@ export function ExpenseEditorList({
   onAmount,
   onPayer,
   onRemove,
-  konpeito = false,
 }: {
   idPrefix: string;
   expenses: MonthRecord['expenses'];
@@ -27,14 +25,11 @@ export function ExpenseEditorList({
   onAmount: (id: string, cents: number) => void;
   onPayer: (id: string, payer: ExpensePayer) => void;
   onRemove: (id: string) => void;
-  /** Pastille kompeitō devant chaque libellé (écran Budget uniquement). */
-  konpeito?: boolean;
 }) {
   return (
-    <ul className={cx('expense-list', konpeito && 'expense-list--konpeito')}>
+    <ul className="expense-list">
       {expenses.map((e) => (
         <li key={e.id} className="expense-row">
-          {konpeito && <Konpeito label={e.label} />}
           <InlineTextField
             id={`${idPrefix}-${e.id}-label`}
             label={`Libellé de la dépense ${e.label}`}
@@ -42,14 +37,17 @@ export function ExpenseEditorList({
             onCommit={(label) => onRename(e.id, label)}
             className="expense-row__label"
           />
-          <EuroStepper
+          <AmountField
             id={`${idPrefix}-${e.id}-amount`}
-            label={`Montant de ${e.label}`}
+            accessibleLabel={`Montant de ${e.label}`}
+            padDescription="Dépense récurrente"
             valueCents={e.amountCents}
             onCommit={(cents) => onAmount(e.id, cents)}
+            size="sm"
+            layout="bare"
             className="expense-row__amount"
           />
-          <IconButton icon="close" label={`Retirer ${e.label}`} variant="ghost" className="expense-row__remove" onClick={() => onRemove(e.id)} />
+          <IconButton icon="trash" label={`Retirer ${e.label}`} variant="ghost" className="expense-row__remove" onClick={() => onRemove(e.id)} />
           <ExpensePayerField id={`${idPrefix}-${e.id}-payer`} expenseLabel={e.label} names={names} value={e.payer ?? 'common'} onChange={(payer) => onPayer(e.id, payer)} />
         </li>
       ))}

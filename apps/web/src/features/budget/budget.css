@@ -179,7 +179,7 @@
   color: var(--ivory-100);
 }
 
-.expense-row__amount .euro-value {
+.expense-row__amount .amount-field__button {
   font-size: 15.5px;
 }
 

@@ -90,6 +90,7 @@ export function createTask(
     flexible?: boolean;
     /** V5.2 — liée à la liste de courses. */
     groceries?: boolean;
+    someday?: boolean;
   },
   createdAt: string,
 ): HouseholdTask {
@@ -109,7 +110,9 @@ export function createTask(
     input.rotation,
     input.flexible,
   );
-  return input.groceries === true ? { ...task, groceries: true } : task;
+  if (input.groceries === true) task.groceries = true;
+  else if (input.someday === true && task.recurrence === 'none') task.someday = true;
+  return task;
 }
 
 /** Champs modifiables d'une tâche. */
@@ -126,6 +129,8 @@ export type TaskPatch = Partial<
     | 'rotation'
     | 'flexible'
     | 'groceries'
+    | 'paused'
+    | 'someday'
   >
 >;
 
@@ -182,6 +187,12 @@ export function updateTask(tasks: HouseholdTask[], id: string, patch: TaskPatch)
     flexible,
   );
   if ((patch.groceries ?? current.groceries) === true) next.groceries = true;
+  if (next.groceries !== true) {
+    if (recurrence === 'none' && (patch.someday ?? current.someday) === true) next.someday = true;
+    if (recurrence !== 'none' && (patch.paused ?? current.paused) === true) next.paused = true;
+    if (current.claim && current.recurrence === recurrence && current.weeklyDay === next.weeklyDay &&
+        current.monthlyDay === next.monthlyDay && current.flexible === next.flexible) next.claim = current.claim;
+  }
   if (
     next.title === current.title &&
     next.description === current.description &&
@@ -192,7 +203,8 @@ export function updateTask(tasks: HouseholdTask[], id: string, patch: TaskPatch)
     next.effort === current.effort &&
     (next.rotation === true) === (current.rotation === true) &&
     (next.flexible === true) === (current.flexible === true) &&
-    (next.groceries === true) === (current.groceries === true)
+    (next.groceries === true) === (current.groceries === true) &&
+    next.paused === current.paused && next.someday === current.someday && next.claim === current.claim
   ) {
     return tasks;
   }

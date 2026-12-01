@@ -191,6 +191,10 @@ function validateTask(value: unknown): Ok<HouseholdTask> | Fail {
   }
   const care = validateTaskCare(value, value.assignee, value.recurrence);
   if (!care.ok) return care;
+  const claim = value.claim;
+  const validClaim = Array.isArray(claim) && claim.length === 2 &&
+    (value.recurrence === 'none' ? claim[0] === 'once' : typeof claim[0] === 'string' && isValidLocalDateKey(claim[0])) &&
+    (claim[1] === 'a' || claim[1] === 'b');
   return {
     ok: true,
     state: {
@@ -203,6 +207,11 @@ function validateTask(value: unknown): Ok<HouseholdTask> | Fail {
       monthlyDay,
       createdAt: value.createdAt,
       ...care.state,
+      ...(care.state.groceries === true ? {} : {
+        ...(value.recurrence === 'none' && value.someday === true ? { someday: true } : {}),
+        ...(value.recurrence !== 'none' && value.paused === true ? { paused: true } : {}),
+        ...(validClaim ? { claim: [claim[0], claim[1]] } : {}),
+      }),
     },
   };
 }

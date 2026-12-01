@@ -81,13 +81,13 @@ export function pickPerch(blocks: readonly Box[], obstacles: readonly Box[], vie
 
 /**
  * Bande du bas, où passent la procession et la Noiraude qui traverse : le
- * haut de la navigation quand elle est une pilule en bas de l'écran (elles
- * y marchent dessus), sinon le bas de la fenêtre. `left` / `right` : la
+ * un peu au-dessus de la navigation quand elle est en bas de l'écran,
+ * sinon le bas de la fenêtre. `left` / `right` : la
  * feuille de l'écran, bornée à la fenêtre.
  */
 export function laneOf(dock: Box | null, sheet: Box | null, width: number, height: number): { y: number; left: number; right: number } {
   const atBottom = dock !== null && dock.top > height * 0.6 && dock.right - dock.left > width * 0.5;
-  const y = atBottom ? dock.top + 2 : height - 14;
+  const y = atBottom ? dock.top - 8 : height - 14;
   const left = Math.max(0, sheet?.left ?? 0);
   const right = Math.min(width, sheet?.right ?? width);
   return right - left > 120 ? { y, left, right } : { y, left: 0, right: width };

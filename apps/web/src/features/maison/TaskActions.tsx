@@ -34,6 +34,7 @@ export interface TaskActionsProps {
   lanternBusy: boolean;
   /** V5.10 — cocher en disant qui l'a fait (absent : déjà faite). */
   onWho?: (task: HouseholdTask) => void;
+  claimActions?: ReadonlyArray<{ label: string; release?: boolean; run: () => void }>;
 }
 
 const NB = '\u202f';
@@ -78,7 +79,7 @@ function LanternChoice({ task, busy, onLantern }: { task: HouseholdTask; busy: b
   );
 }
 
-export function TaskActions({ task, open, turn, names, onClose, onSkip, onEdit, onLantern, lanternBusy, onWho }: TaskActionsProps) {
+export function TaskActions({ task, open, turn, names, onClose, onSkip, onEdit, onLantern, lanternBusy, onWho, claimActions }: TaskActionsProps) {
   const week = task?.recurrence === 'weekly' && task.flexible === true;
   const rotating = task?.rotation === true && (turn === 'a' || turn === 'b');
   const description = task
@@ -92,6 +93,10 @@ export function TaskActions({ task, open, turn, names, onClose, onSkip, onEdit, 
       {task && (
         <>
           <ActionList label="Actions">
+            {claimActions?.map((action) => (
+              <ActionItem key={action.label} tone="soft" icon={<Icon name={action.release ? 'undo' : 'user'} size={20} />}
+                label={action.label} onClick={action.run} />
+            ))}
             {onWho && (
               <ActionItem
                 tone="soft"
@@ -102,7 +107,7 @@ export function TaskActions({ task, open, turn, names, onClose, onSkip, onEdit, 
               />
             )}
             <LanternChoice key={task.id} task={task} busy={lanternBusy} onLantern={onLantern} />
-            {task.groceries !== true && (
+            {task.groceries !== true && task.someday !== true && (
               <ActionItem
                 tone="soft"
                 icon={<Icon name="moon" size={20} />}

@@ -26,9 +26,10 @@ import {
   Companion,
   ConfirmDialog,
   Icon,
-  InlineTextField,
+  IconButton,
   Segmented,
   Switch,
+  TextField,
   type IconName,
 } from '../../ui';
 import { COMPANION_IDS, companionProfile, useChooseCompanion, useCompanionIds } from '../../ui/companions';
@@ -113,6 +114,11 @@ function PersonSettingsCard({ person, settings, canPick }: { person: 'A' | 'B'; 
   const choose = useChooseCompanion();
   const companion = companionProfile(ids[who]);
   const [picking, setPicking] = useState(false);
+  const [draftName, setDraftName] = useState<string | null>(null);
+  const [nameSaved, setNameSaved] = useState(false);
+  const name = draftName ?? settings.name;
+  const cleanName = name.replace(/\s+/gu, ' ').trim();
+  const canRename = cleanName !== '' && cleanName !== settings.name;
   const open = canPick && picking;
   return (
     <div className={`settings-person settings-person--${who}`}>
@@ -132,20 +138,31 @@ function PersonSettingsCard({ person, settings, canPick }: { person: 'A' | 'B'; 
           <Companion who={who} size={46} touchable />
         )}
         <div className="settings-person__name">
-          <div className="settings-person__edit">
-            <InlineTextField
+          <form className="settings-person__edit" onSubmit={(event) => {
+            event.preventDefault();
+            if (canRename && renamePerson(person, cleanName)) {
+              setDraftName(null);
+              setNameSaved(true);
+            }
+          }}>
+            <TextField
               id={`person-name-${who}`}
-              label={`Prénom (compagnon : ${companion.name})`}
-              value={settings.name}
-              onCommit={(name) => renamePerson(person, name)}
+              label={`Pseudo (compagnon ${companion.name})`}
+              labelVisible={false}
+              value={name}
+              onChange={(value) => { setDraftName(value); setNameSaved(false); }}
               maxLength={24}
+              enterKeyHint="done"
               appearance="large"
+              trailing={canRename ? <IconButton type="submit" icon="check" label="Enregistrer le pseudo" variant="accent" /> : undefined}
             />
-            {/* Le crayon dit « modifiable » ; le toucher place le curseur dans le prénom. */}
-            <label htmlFor={`person-name-${who}`} className="settings-person__pencil" aria-hidden="true">
-              <Icon name="edit" size={17} />
-            </label>
-          </div>
+            {!canRename && (
+              <label htmlFor={`person-name-${who}`} className="settings-person__pencil" aria-hidden="true">
+                <Icon name="edit" size={17} />
+              </label>
+            )}
+          </form>
+          {nameSaved && <p className="settings-person__saved" role="status">Pseudo mis à jour</p>}
           <p className="settings-person__companion" aria-hidden="true">
             avec {companion.name}
           </p>
@@ -193,6 +210,7 @@ export function SettingsSheetContent() {
   const { mode, link } = useSync();
   const [adding, setAdding] = useState(false);
   const [confirmReset2, setConfirmReset2] = useState(false);
+  const [removedExpense, setRemovedExpense] = useState('');
 
   if (state === null) return null;
   const settings = state.settings;
@@ -233,7 +251,7 @@ export function SettingsSheetContent() {
         <SharedRatesEditor settings={settings} />
       </Section>
 
-      <Section id="recurring" icon="repeat" title="Dépenses récurrentes" description="Copiées dans chaque nouveau mois.">
+      <Section id="recurring" icon="repeat" title="Dépenses récurrentes" description="Les changements s’appliquent aux nouveaux mois.">
         {settings.recurringExpenses.length > 0 && (
           <ExpenseEditorList
             idPrefix="rec"
@@ -242,9 +260,15 @@ export function SettingsSheetContent() {
             onRename={(id, label) => updateRecurringExpense(id, { label })}
             onAmount={(id, cents) => updateRecurringExpense(id, { amountCents: cents })}
             onPayer={(id, payer) => updateRecurringExpense(id, { payer })}
-            onRemove={removeRecurringExpense}
+            onRemove={(id) => {
+              const expense = settings.recurringExpenses.find((e) => e.id === id);
+              if (!expense) return;
+              removeRecurringExpense(id);
+              setRemovedExpense(`« ${expense.label} » retirée des dépenses récurrentes.`);
+            }}
           />
         )}
+        {removedExpense && <p className="settings-section__desc" role="status">{removedExpense}</p>}
         {adding ? (
           <ExpenseAddForm idPrefix="rec" names={settings} onAdd={addRecurringExpense} onClose={() => setAdding(false)} />
         ) : (

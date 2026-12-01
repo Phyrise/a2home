@@ -16,6 +16,7 @@
 import {
   ONCE,
   addDays,
+  claimedBy,
   findOccurrenceCompletion,
   localDateKey,
   nextAssignee,
@@ -73,6 +74,7 @@ export function taskItemsBetween(state: AppState | null, from: string, to: strin
         who = next;
       }
     }
+    if (!o.done) who = claimedBy(o.task, parseLocalDateKey(o.date)) ?? who;
     const onceTask = o.task.recurrence === 'none';
     return {
       key: `${o.task.id}-${o.date}`,

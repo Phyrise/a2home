@@ -28,7 +28,7 @@ import { Switch } from '../../ui/Switch';
 import { EFFORTS, EffortArt } from './EffortArt';
 import { GroceryChip } from './GroceryLink';
 
-export type TaskSheetState = { mode: 'create' } | { mode: 'edit'; task: HouseholdTask } | null;
+export type TaskSheetState = { mode: 'create'; someday?: boolean } | { mode: 'edit'; task: HouseholdTask } | null;
 
 const RECURRENCES: ReadonlyArray<{ value: TaskRecurrence; label: string }> = [
   { value: 'none', label: 'Une fois' },
@@ -104,6 +104,7 @@ export function TaskSheet({ state, onClose }: { state: TaskSheetState; onClose: 
   const [rotation, setRotation] = useState(false);
   const [flexible, setFlexible] = useState(false);
   const [groceries, setGroceries] = useState(false);
+  const [someday, setSomeday] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -121,6 +122,7 @@ export function TaskSheet({ state, onClose }: { state: TaskSheetState; onClose: 
     setRotation(t?.rotation === true);
     setFlexible(t?.flexible === true);
     setGroceries(t?.groceries === true);
+    setSomeday(state.mode === 'create' ? state.someday === true : t?.someday === true);
     setError(null);
   }, [state]);
 
@@ -185,6 +187,7 @@ export function TaskSheet({ state, onClose }: { state: TaskSheetState; onClose: 
       monthlyDay: recurrence === 'monthly' ? monthlyDay : undefined,
       ...care,
       groceries,
+      someday: !groceries && recurrence === 'none' && someday,
     };
     if (editing) {
       if (!updateHomeTask(editing.id, fields)) {
@@ -204,7 +207,9 @@ export function TaskSheet({ state, onClose }: { state: TaskSheetState; onClose: 
       recurrence === 'daily' ||
       (recurrence === 'weekly' && (care.flexible || weeklyDay === isoWeekday(today))) ||
       (recurrence === 'monthly' && monthlyDay === today.getDate());
-    toast.show({ message: dueToday ? 'Tâche ajoutée à aujourd’hui' : fr('Tâche ajoutée à « À venir »'), icon: 'leaf' });
+    const message = fields.someday ? 'Tâche ajoutée à « Quand on aura le temps »'
+      : dueToday ? 'Tâche ajoutée à aujourd’hui' : 'Tâche ajoutée à « À venir »';
+    toast.show({ message, icon: 'leaf' });
   };
 
   const assigneeOptions = [
@@ -292,6 +297,9 @@ export function TaskSheet({ state, onClose }: { state: TaskSheetState; onClose: 
           ) : (
             <div className="task-form__group">
               <Segmented name="task-recurrence" legend="Quand&#8239;?" options={RECURRENCES} value={recurrence} onChange={setRecurrence} columns={4} className="task-form__when" />
+              {recurrence === 'none' && (
+                <Switch id="task-someday" checked={someday} onChange={setSomeday} label="Quand on aura le temps" />
+              )}
               {recurrence === 'weekly' && (
                 <Segmented
                   name="task-weekmode"

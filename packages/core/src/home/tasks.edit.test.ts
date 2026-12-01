@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { emptyAppState, validateAppState } from './appState.js';
 import {
   addCompletion,
+  claimedBy,
   createTask,
   deleteTask,
+  isActionableToday,
+  isAvailableTask,
+  setTaskClaim,
   upcomingOccurrences,
   updateTask,
   weeklyDistribution,
@@ -49,6 +53,30 @@ describe('createTask (durcissement)', () => {
 });
 
 describe('updateTask', () => {
+  it('conserve la prise en charge lors d’un renommage et la limite à l’occurrence', () => {
+    const daily = task({ recurrence: 'daily', weeklyDay: undefined });
+    const claimed = setTaskClaim(daily, NOW, 'b', true);
+    const edited = updateTask([claimed], claimed.id, { title: 'Faire le sol' })[0]!;
+    expect(edited.assignee).toBe('a');
+    expect(claimedBy(edited, NOW)).toBe('b');
+    expect(claimedBy(edited, new Date(2026, 9, 16, 10))).toBeUndefined();
+    expect(addCompletion([], edited, '2026-10-15', NOW, 'c1').completions[0]?.assignee).toBe('b');
+    expect(setTaskClaim(edited, NOW, 'a', false)).toBe(edited);
+  });
+
+  it('recharge la pause et la mise de côté ; une tâche sans urgence reste cochable', () => {
+    const state = emptyAppState();
+    const recurring = updateTask([task()], 't1', { paused: true })[0]!;
+    const once = createTask({ id: 'later', title: 'Trier', assignee: 'both', recurrence: 'none', someday: true }, '2026-10-01');
+    const reloaded = validateAppState({ ...state, chores: { ...state.chores, tasks: [recurring, once] } });
+    expect(reloaded.ok).toBe(true);
+    if (!reloaded.ok) return;
+    const [paused, later] = reloaded.state.chores.tasks;
+    expect(upcomingOccurrences([paused!], [], NOW, 7)).toEqual([]);
+    expect(isActionableToday(later!, NOW, [])).toBe(false);
+    expect(isAvailableTask(later!, NOW, [])).toBe(true);
+    expect(updateTask([paused!], 't1', { paused: false })[0]?.paused).toBeUndefined();
+  });
   it('modifie titre et assignee sans toucher id ni createdAt (pur)', () => {
     const tasks = [task(), task({ id: 't2', title: 'Poubelles' })];
     const before = structuredClone(tasks);

@@ -139,6 +139,75 @@ test('budget : le montant versé et le payeur se synchronisent entre les deux t�
   }
 });
 
+test('réglages : suppression, montant récurrent et pseudo se synchronisent', async ({ browser }) => {
+  const al = await member(browser, ARTHUR, 'Y mettre mes données');
+  const ac = await member(browser, ALEXIA, 'La rejoindre');
+  try {
+    const settings = await openSettings(al.page);
+    await settings.locator('#rec-electricity-amount-value').click();
+    const pad = al.page.getByRole('dialog', { name: 'Montant de Électricité' });
+    await expect(pad).toBeVisible();
+    await al.page.keyboard.type('115');
+    await al.page.keyboard.press('Escape');
+    await expect(pad).toBeHidden();
+    await expect(settings).toBeVisible();
+    await expect(settings.locator('#rec-electricity-amount-value')).toContainText('100');
+    await settings.locator('#rec-electricity-amount-value').click();
+    await al.page.keyboard.type('115');
+    await pad.getByRole('button', { name: 'Valider' }).click();
+    await expect(pad).toBeHidden();
+
+    await settings.getByRole('button', { name: 'Retirer Internet' }).click();
+    await expect(settings.getByRole('button', { name: 'Retirer Internet' })).toHaveCount(0);
+    await settings.locator('#person-name-a').fill('Arthur test');
+    await settings.getByRole('button', { name: 'Enregistrer le pseudo' }).click();
+    await expect(settings.getByRole('status').filter({ hasText: 'Pseudo mis à jour' })).toBeVisible();
+
+    const other = await openSettings(ac.page);
+    await expect(other.locator('#person-name-a')).toHaveValue('Arthur test');
+    await expect(other.locator('#rec-electricity-amount-value')).toContainText('115');
+    await expect(other.getByRole('button', { name: 'Retirer Internet' })).toHaveCount(0);
+    await ac.page.reload();
+    await expectApp(ac.page);
+    await ac.page.getByRole('button', { name: 'Budget', exact: true }).click();
+    await expect(ac.page.getByRole('heading', { name: 'Arthur test', exact: true })).toBeVisible();
+    await expect(ac.page.getByRole('combobox', { name: 'Payé depuis — Internet' })).toBeVisible();
+    await ac.page.getByRole('button', { name: 'Mois suivant' }).click();
+    await expect(ac.page.getByRole('combobox', { name: 'Payé depuis — Internet' })).toHaveCount(0);
+  } finally {
+    await al.context.close();
+    await ac.context.close();
+  }
+});
+
+test('maison : prise en charge d’une occurrence et suspension partagées', async ({ browser }) => {
+  const al = await member(browser, ARTHUR, 'Y mettre mes données');
+  const ac = await member(browser, ALEXIA, 'La rejoindre');
+  try {
+    for (const { page } of [al, ac]) await page.getByRole('button', { name: 'Maison', exact: true }).click();
+    await al.page.getByRole('button', { name: 'Ajouter une tâche', exact: true }).click();
+    const form = al.page.getByRole('dialog', { name: 'Nouvelle tâche' });
+    await form.locator('#task-title').fill('Vérifier la boîte aux lettres');
+    await form.getByRole('radio', { name: 'Chaque jour' }).click();
+    await form.getByRole('button', { name: 'Ajouter', exact: true }).click();
+
+    await ac.page.getByRole('button', { name: /Options.*Vérifier la boîte aux lettres/u }).click();
+    await ac.page.getByRole('button', { name: 'Je m’en occupe', exact: true }).click();
+    await expect(al.page.getByRole('list', { name: 'Tâches d’aujourd’hui' }).getByText('AC s’en occupe')).toBeVisible();
+    await ac.page.reload();
+    await expect(ac.page.getByRole('list', { name: 'Tâches d’aujourd’hui' }).getByText('AC s’en occupe')).toBeVisible();
+
+    await al.page.getByRole('button', { name: 'Toutes les routines' }).click();
+    await al.page.getByRole('button', { name: 'Suspendre Vérifier la boîte aux lettres' }).click();
+    await expect(ac.page.getByRole('checkbox', { name: 'Vérifier la boîte aux lettres', exact: true })).toHaveCount(0);
+    await al.page.getByRole('button', { name: 'Reprendre Vérifier la boîte aux lettres' }).click();
+    await expect(ac.page.getByRole('checkbox', { name: 'Vérifier la boîte aux lettres', exact: true })).toBeVisible();
+  } finally {
+    await al.context.close();
+    await ac.context.close();
+  }
+});
+
 test('hors ligne : le geste est gardé, même au rechargement, puis part au retour du réseau', async ({ browser }) => {
   const al = await member(browser, ARTHUR, 'Y mettre mes données');
   const ac = await member(browser, ALEXIA, 'La rejoindre');

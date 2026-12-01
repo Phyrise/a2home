@@ -5,7 +5,7 @@
  * douce : lumière dans la forêt (plus forte pour une corvée), compagnon qui
  * réagit, petite réplique, toast annulable. Jamais de reproche.
  */
-import { expectedDoer, nextAssignee, type ChoreCompletion, type ChoreDoer, type HouseholdTask, type TaskAssignee } from '@a2/core';
+import { claimedBy, expectedDoer, nextAssignee, type ChoreCompletion, type ChoreDoer, type HouseholdTask, type TaskAssignee } from '@a2/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playGive } from '../../creatures/play';
 import { useApp } from '../../state/store';
@@ -148,7 +148,7 @@ export function useMaisonActions(names: Names, snapshot: Snapshot) {
    */
   const toggle = (task: HouseholdTask, origin: Origin, opts: { doneBy?: ChoreDoer; afterSheet?: { from: () => Origin } } = {}) => {
     const { actionable, completions, doneTodayCount } = snap.current;
-    const planned = nextAssignee(task, completions);
+    const planned = claimedBy(task, new Date()) ?? nextAssignee(task, completions);
     const { afterSheet } = opts;
     const explicit = opts.doneBy !== undefined;
     // Le choix de la feuille, sinon la personne prévue (ignoré pour décocher).

@@ -102,7 +102,7 @@ export function rebalanceSuggestions(
   }
   const candidates = tasks
     .map((task, index) => ({ task, index }))
-    .filter(({ task }) => task.recurrence !== 'none' && task.rotation !== true && task.assignee === heavy)
+    .filter(({ task }) => task.paused !== true && task.recurrence !== 'none' && task.rotation !== true && task.assignee === heavy)
     .sort(
       (x, y) =>
         (y.task.effort ?? 1) - (x.task.effort ?? 1) ||
