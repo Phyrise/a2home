@@ -24,10 +24,13 @@ import type {
 } from './types.js';
 import { addDays, startOfWeek } from './dates.js';
 import {
+  claimedBy,
   findOccurrenceCompletion,
   hasCompletion,
+  isAnytimeTask,
   isDueOn,
   isSkipped,
+  occurrenceDateFor,
 } from './occurrences.js';
 
 export {
@@ -44,6 +47,7 @@ export {
   isFlexibleWeekly,
   weekStartKey,
   occurrenceDateFor,
+  claimedBy,
   skipDateFor,
   findOccurrenceCompletion,
   isSkipped,
@@ -70,9 +74,32 @@ export function isActionableToday(
   completions: ChoreCompletion[],
   skips?: readonly ChoreSkip[],
 ): boolean {
+  return task.someday !== true && isAvailableTask(task, today, completions, skips);
+}
+
+export function isAvailableTask(
+  task: HouseholdTask,
+  today: Date,
+  completions: ChoreCompletion[],
+  skips?: readonly ChoreSkip[],
+): boolean {
+  if (task.paused === true) return false;
   if (task.recurrence !== 'none' && !isDueOn(task, today)) return false;
   if (findOccurrenceCompletion(task, completions, today) !== undefined) return false;
   return !isSkipped(task, skips, today);
+}
+
+/** Réserve ou libère l'occurrence en cours sans modifier la récurrence ni le tour suivant. */
+export function setTaskClaim(task: HouseholdTask, today: Date, who: 'a' | 'b', claim: boolean): HouseholdTask {
+  if (task.paused === true || isAnytimeTask(task)) return task;
+  if (task.recurrence !== 'none' && !isDueOn(task, today)) return task;
+  const owner = claimedBy(task, today);
+  if (claim) {
+    return owner === who ? task : { ...task, claim: [occurrenceDateFor(task, today), who] };
+  }
+  if (owner !== who) return task;
+  const { claim: _previous, ...rest } = task;
+  return rest;
 }
 
 /**
@@ -115,7 +142,7 @@ function turnOwner(c: ChoreCompletion): 'a' | 'b' | undefined {
 /**
  * Ajoute un fait Maison pour l'occurrence (taskId, dueDate). **Idempotent** :
  * si le fait existe déjà, aucun doublon n'est créé et `added` est false.
- * `assignee` du fait = nextAssignee (= task.assignee hors tour à tour).
+ * `assignee` du fait = la prise en charge de cette occurrence ou le tour prévu.
  * `doneBy` (V3) n'est enregistré que s'il diffère de cet assignee.
  * Pur : ne mute jamais `completions`.
  */
@@ -130,7 +157,7 @@ export function addCompletion(
   if (hasCompletion(completions, task.id, dueDate)) {
     return { completions, added: false };
   }
-  const assignee = nextAssignee(task, completions);
+  const assignee = task.claim?.[0] === dueDate ? task.claim[1] : nextAssignee(task, completions);
   const completion: ChoreCompletion = {
     id,
     taskId: task.id,

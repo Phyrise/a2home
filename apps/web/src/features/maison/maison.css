@@ -352,3 +352,43 @@ button.task-row__body:hover .task-row__title {
 .app--desktop .perch {
   top: -58px;
 }
+
+.maison-planning > .btn {
+  margin-top: 8px;
+}
+
+.routine-list {
+  display: grid;
+  gap: 8px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routine-list__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.routine-list__info {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.routine-list__info > span {
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.routine-list__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

@@ -155,6 +155,7 @@ export function Sheet({
 
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     if (event.key !== 'Tab') return;
+    if ((event.target as HTMLElement).closest('dialog') !== event.currentTarget) return;
     const root = panelRef.current;
     if (root === null) return;
     const items = focusables(root);
@@ -219,6 +220,7 @@ export function Sheet({
       aria-describedby={description ? descId : undefined}
       role={size === 'alert' ? 'alertdialog' : undefined}
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         requestClose();
       }}

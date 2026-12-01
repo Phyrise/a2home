@@ -32,7 +32,6 @@ import { useIdSet } from './useIdSet';
 import './courses.css';
 import './courses-sweep.css';
 import './courses-kiki.css';
-import { SootStage } from '../../creatures/soot';
 
 export function CoursesScreen() {
   const { appState, today, addGrocery, toggleGrocery, removeGrocery, restoreGrocery, clearDoneGroceries, undoClearGroceries } =
@@ -228,7 +227,6 @@ export function CoursesScreen() {
       <section className="screen-sheet courses" aria-labelledby="courses-title">
         <QuestSpot tab="courses" />
         <ShellNotices />
-        <SootStage screen="courses" />
 
         <form
           className="quick-add"

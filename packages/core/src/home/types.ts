@@ -33,8 +33,16 @@ export type TaskAssignee = 'a' | 'b' | 'both' | 'unassigned';
  */
 export type TaskRecurrence = 'none' | 'daily' | 'weekly' | 'monthly';
 
+/** Date de l’occurrence (ou « once ») et personne qui s’en charge. */
+export type TaskClaim = [dueDate: string, who: 'a' | 'b'];
+
 /** Une tâche du foyer (modèle récurrent). */
 export interface HouseholdTask {
+  /** Récurrence suspendue jusqu’à sa reprise. */
+  paused?: boolean;
+  /** Tâche ponctuelle rangée dans « Quand on aura le temps ». */
+  someday?: boolean;
+  claim?: TaskClaim;
   /** Identifiant stable, unique dans la liste des tâches. */
   id: string;
   title: string;

@@ -180,6 +180,28 @@ test.describe('Paiements du mois et compte commun', () => {
     await expect(payer).toHaveValue('A');
   });
 
+  test('historique : distinguer remboursement prévu, enregistré et restant', async ({ page }, testInfo) => {
+    await openApp(page, 'budget');
+    await page.getByRole('combobox', { name: 'Payé depuis — Loyer + charges' }).selectOption('B');
+    const show = page.getByRole('button', { name: 'Historique du budget' });
+    await show.click();
+    const history = sheet(page, 'Historique du budget');
+    const b = history.getByTestId('history-transfer-b');
+    await expect(b).toContainText('Remboursement prévu 100 €');
+    await expect(b).toContainText('Aucun mouvement enregistré');
+    await expect(b).toContainText('Reste à recevoir 100 €');
+    for (const viewport of [PHONE, { width: 1440, height: 900 }]) {
+      await page.setViewportSize(viewport);
+      await history.screenshot({ path: testInfo.outputPath(`historique-${viewport.width}.png`) });
+    }
+    await page.keyboard.press('Escape');
+    await expect(history).toBeHidden();
+    await page.getByTestId('pay-transfer-b').getByRole('checkbox').click();
+    await show.click();
+    await expect(b).toContainText('Reçu 100 €');
+    await expect(b).toContainText('Réglé');
+  });
+
   test('recaler sur le compte : au pavé, prérempli, annulable, jamais négatif, dernier recalage', async ({ page }) => {
     await openApp(page, 'budget');
     await setEuros(page, 'salary-a', '2200');

@@ -72,6 +72,11 @@ export function occurrenceDateFor(task: HouseholdTask, date: Date): string {
   return localDateKey(date);
 }
 
+export function claimedBy(task: HouseholdTask, date: Date): 'a' | 'b' | undefined {
+  const claim = task.claim;
+  return claim && claim[0] === occurrenceDateFor(task, date) ? claim[1] : undefined;
+}
+
 /**
  * dueDate d'un « pas aujourd'hui » posé le jour `date` : comme
  * occurrenceDateFor, sauf pour une ponctuelle (date du jour : elle revient

@@ -46,7 +46,7 @@ export function upcomingOccurrences(
     const key = localDateKey(date);
     const monday = isoWeekday(date) === 1;
     for (const task of tasks) {
-      if (task.recurrence === 'none' || isAnytimeTask(task)) continue;
+      if (task.paused === true || task.recurrence === 'none' || isAnytimeTask(task)) continue;
       if (task.recurrence === 'daily' && !includeDaily) continue;
       if (isFlexibleWeekly(task) && !monday) continue;
       if (!isDueOn(task, date)) continue;

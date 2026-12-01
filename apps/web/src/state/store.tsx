@@ -39,6 +39,9 @@ import {
   BALANCE_ANCHOR_NOTE,
   findOccurrenceCompletion,
   nextAssignee,
+  claimedBy,
+  isAvailableTask,
+  setTaskClaim,
   skipDateFor,
   type AppState,
   type Role,
@@ -104,13 +107,14 @@ export interface NewHomeTaskInput {
   flexible?: boolean;
   /** V5.2 — liée à la liste de courses. */
   groceries?: boolean;
+  someday?: boolean;
 }
 
 /** Champs modifiables d'une tâche Maison. */
 export type HomeTaskPatch = Partial<
   Pick<
     HouseholdTask,
-    'title' | 'assignee' | 'recurrence' | 'weeklyDay' | 'monthlyDay' | 'effort' | 'rotation' | 'flexible' | 'groceries'
+    'title' | 'assignee' | 'recurrence' | 'weeklyDay' | 'monthlyDay' | 'effort' | 'rotation' | 'flexible' | 'groceries' | 'someday' | 'paused'
   >
 >;
 
@@ -158,6 +162,7 @@ export interface AppContextValue extends CareActions, CalendarActions, BudgetAct
    * inconnue ou le patch incohérent (rien n'est modifié).
    */
   updateHomeTask: (id: string, patch: HomeTaskPatch) => boolean;
+  claimHomeTask: (id: string, who: Role, claim: boolean) => boolean;
   /**
    * Supprime une tâche. Les faits Maison passés restent dans l'historique et
    * la répartition ; la forêt ne perd rien. Retourne false si inconnue.
@@ -714,6 +719,7 @@ export function AppProvider({
             ...(input.rotation === true ? { rotation: true } : {}),
             ...(input.flexible === true && input.recurrence === 'weekly' ? { flexible: true } : {}),
             ...(input.groceries === true ? { groceries: true } : {}),
+            ...(input.someday === true ? { someday: true } : {}),
           },
           localDateKey(now),
         );
@@ -770,6 +776,19 @@ export function AppProvider({
     [transact],
   );
 
+  const claimHomeTask = useCallback((id: string, who: Role, claim: boolean): boolean => {
+    if (me !== null && who !== me) return false;
+    const now = new Date();
+    return transact((s) => {
+      const { chores } = s;
+      const task = chores.tasks.find((t) => t.id === id);
+      if (!task || !isAvailableTask(task, now, chores.completions, chores.skips)) return { state: s, result: false };
+      const next = setTaskClaim(task, now, who, claim);
+      if (next === task) return { state: s, result: false };
+      return { state: { ...s, chores: { ...chores, tasks: chores.tasks.map((t) => t === task ? next : t) } }, result: true };
+    }, false);
+  }, [me, transact]);
+
   const toggleHomeTask = useCallback(
     (task: HouseholdTask, opts?: { doneBy?: ChoreDoer }): ToggleHomeTaskResult => {
       const now = new Date();
@@ -784,8 +803,9 @@ export function AppProvider({
       return transact<ToggleHomeTaskResult>(
         (s) => {
           // « Qui ? » sans réponse (tâche libre) : le compte connecté.
-          const doneBy = opts?.doneBy ??
-            (me !== null && nextAssignee(task, s.chores.completions) === 'unassigned' ? me : undefined);
+          const currentTask = s.chores.tasks.find((t) => t.id === task.id) ?? task;
+          const planned = claimedBy(currentTask, now) ?? nextAssignee(currentTask, s.chores.completions);
+          const doneBy = opts?.doneBy ?? (me !== null && planned === 'unassigned' ? me : undefined);
           const r = toggleTaskToday(s, task.id, now, completionId, doneBy !== undefined ? { doneBy } : {});
           return {
             state: r.state,
@@ -877,7 +897,13 @@ export function AppProvider({
 
   const currentMonth = useMemo(
     // Mois affiché : enregistré, ou virtuel (consulté seulement, jamais écrit).
-    () => (state ? monthOrVirtual(state, state.selectedMonth) : null),
+    () => {
+      if (!state) return null;
+      const month = monthOrVirtual(state, state.selectedMonth);
+      const { personA, personB } = state.settings;
+      if (personA.name === month.personA.name && personB.name === month.personB.name) return month;
+      return { ...month, personA: { ...month.personA, name: personA.name }, personB: { ...month.personB, name: personB.name } };
+    },
     [state],
   );
 
@@ -894,6 +920,7 @@ export function AppProvider({
       me,
       createHomeTask,
       updateHomeTask,
+      claimHomeTask,
       deleteHomeTask,
       toggleHomeTask,
       undoHomeCompletion,
@@ -937,6 +964,7 @@ export function AppProvider({
       me,
       createHomeTask,
       updateHomeTask,
+      claimHomeTask,
       deleteHomeTask,
       toggleHomeTask,
       undoHomeCompletion,

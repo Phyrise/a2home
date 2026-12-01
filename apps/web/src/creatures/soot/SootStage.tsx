@@ -1,17 +1,16 @@
 /**
- * La scène des Noiraudes d'un écran : UNE toile sur toute la fenêtre (portail
- * dans <body> : aucune transformation d'ancêtre ne capture le
- * `position: fixed`), sous le bandeau et la navigation, au-dessus de la
+ * La scène des Noiraudes d'un écran : une toile sur toute la fenêtre,
+ * à côté du contenu dans la coquille, sous la navigation et au-dessus de la
  * feuille ; et une couche pour les bulles « Noiraudes attrapées » (le
  * toucher lui-même est écouté sur la fenêtre, taps.ts). Montée une fois par
  * écran (Budget, Courses, Calendrier).
  * - Calme (prefers-reduced-motion, forêt « immobile ») : mouvements doux,
  *   apparitions plus rares, ni procession ni portage.
- * - Nuit (maison en pause, bouton lune) : on ne voit plus que leurs yeux.
+ * - Nuit (maison en pause) : les visiteuses des autres onglets montrent leurs
+ *   yeux. Dans le Budget, les Noiraudes gardent leur silhouette.
  * - Attributs `data-*` de la scène : combien de Noiraudes par rôle (tests).
  */
 import { useEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
 import { useMediaQuery, useShell } from '../../app/ShellContext';
 import { useWorld } from '../../world/WorldContext';
 import { SootDirector, type SootScreen } from './director';
@@ -28,7 +27,8 @@ export function SootStage({ screen }: { screen: SootScreen }) {
   const { prefs } = useShell();
   const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
   const calm = reduced || prefs.forestMotion === 'still';
-  const night = useWorld().state?.paused === true;
+  const { state } = useWorld();
+  const night = screen !== 'budget' && state?.paused === true;
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const hitsRef = useRef<HTMLDivElement>(null);
@@ -75,11 +75,10 @@ export function SootStage({ screen }: { screen: SootScreen }) {
   useEffect(() => directorRef.current?.setCalm(calm), [calm]);
   useEffect(() => directorRef.current?.setNight(night), [night]);
 
-  return createPortal(
+  return (
     <div ref={rootRef} className="soot-stage" data-screen={screen}>
       <canvas ref={canvasRef} className="soot-stage__canvas" aria-hidden="true" />
       <div ref={hitsRef} className="soot-stage__hits" />
-    </div>,
-    document.body,
+    </div>
   );
 }

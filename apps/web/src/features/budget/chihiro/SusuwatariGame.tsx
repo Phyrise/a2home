@@ -9,7 +9,6 @@
  * Monté une fois dans la feuille du Budget.
  */
 import { usePlay } from '../../../creatures/play';
-import { SootStage } from '../../../creatures/soot';
 import { budgetTheme } from '../../../themes/manifest';
 import { fr } from '../../../ui';
 import './jar.css';
@@ -18,7 +17,6 @@ export function SusuwatariGame() {
   const { caught } = usePlay();
   return (
     <>
-      <SootStage screen="budget" />
       {caught > 0 && (
         <p className="susu-count" data-testid="susu-count">
           <img src={budgetTheme.susuwatari.sleeping} alt="" draggable={false} width={22} height={17} />

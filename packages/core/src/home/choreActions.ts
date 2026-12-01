@@ -111,7 +111,7 @@ export function toggleTaskToday<S extends ChoresAndForest>(
     };
   }
 
-  if (isSkipped(task, state.chores.skips, now)) return unchanged;
+  if (task.paused === true || isSkipped(task, state.chores.skips, now)) return unchanged;
   const forest = advanceDay(state.forest, day);
   // « À tout moment » (Courses) : chaque fois est une occurrence nouvelle.
   const dueDate = isAnytimeTask(task) ? anytimeDueDate(day, completionId) : occurrenceDateFor(task, now);

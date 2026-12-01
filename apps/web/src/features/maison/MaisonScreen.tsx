@@ -16,9 +16,11 @@
 import {
   ONCE,
   actionableTasksToday,
+  claimedBy,
   findOccurrenceCompletion,
   groceryRunDue,
   isAnytimeTask,
+  isAvailableTask,
   isDueOn,
   isSkipped,
   lastGroceryRun,
@@ -33,7 +35,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ShellNotices } from '../../app/ShellNotices';
 import { useShell } from '../../app/ShellContext';
 import { useApp } from '../../state/store';
-import { Button, Companion, Disclosure, EmptyState, Icon, IconButton, cx, longDate } from '../../ui';
+import { Button, Companion, Disclosure, EmptyState, Icon, IconButton, cx, longDate, useToast } from '../../ui';
 import { CompanionBubble } from '../../ui/CompanionBubble';
 import type { CompanionMood } from '../../world/types';
 import { useWorld } from '../../world/WorldContext';
@@ -45,6 +47,7 @@ import { TaskActions } from './TaskActions';
 import { DoneRow, SkippedList, TaskRow } from './TaskRow';
 import { TaskSheet, type TaskSheetState } from './TaskSheet';
 import { UpcomingList } from './UpcomingList';
+import { RoutinesSheet } from './RoutinesSheet';
 import { WeeklyGoalCard } from './WeeklyGoalCard';
 import { moodPhrase } from './taskText';
 import { useInView } from './useCompanionVoice';
@@ -62,12 +65,14 @@ function checkCenter(taskId: string): { x: number; y: number } {
 }
 
 export function MaisonScreen() {
-  const { appState, today, me } = useApp();
+  const { appState, today, me, claimHomeTask, updateHomeTask } = useApp();
+  const toast = useToast();
   const world = useWorld();
   const { prefs, updatePrefs, setForegroundSheet, isDesktop } = useShell();
   const lanternPhase = useLantern().phase;
   const lanternBusy = lanternPhase === 'running' || lanternPhase === 'paused';
   const [sheet, setSheet] = useState<TaskSheetState>(null);
+  const [routinesOpen, setRoutinesOpen] = useState(false);
   const [menu, setMenu] = useState<{ task: HouseholdTask; open: boolean; turn: TaskAssignee } | null>(null);
   // Feuille « Qui ? » (appui long, menu ⋯) : rien n'est coché tant qu'on n'a pas choisi.
   const [asking, setAsking] = useState<{ task: HouseholdTask; turn: TaskAssignee } | null>(null);
@@ -75,9 +80,9 @@ export function MaisonScreen() {
   const perchVisible = useInView(perchRef);
 
   useEffect(() => {
-    setForegroundSheet(sheet !== null || menu?.open === true || asking !== null);
+    setForegroundSheet(sheet !== null || menu?.open === true || asking !== null || routinesOpen);
     return () => setForegroundSheet(false);
-  }, [sheet, menu, asking, setForegroundSheet]);
+  }, [sheet, menu, asking, routinesOpen, setForegroundSheet]);
 
   // Gardien : joué une seule fois quand forest.lastRareEvent devient « guardian ».
   const lastRare = appState?.forest.lastRareEvent ?? null;
@@ -108,12 +113,14 @@ export function MaisonScreen() {
       ),
     [tasks, today, completions, skips, groceryItems],
   );
-  const actionableIds = useMemo(() => new Set(actionable.map((t) => t.id)), [actionable]);
+  const someday = useMemo(() => tasks.filter((t) => t.someday === true && isAvailableTask(t, today, completions, skips)), [tasks, today, completions, skips]);
+  const actionableIds = useMemo(() => new Set([...actionable, ...someday].map((t) => t.id)), [actionable, someday]);
+  const somedayIds = useMemo(() => new Set(someday.map((t) => t.id)), [someday]);
   const pending = actionable;
   const skippedToday = useMemo(
     () =>
       tasks.filter(
-        (t) => (t.recurrence === 'none' || isDueOn(t, today)) && isSkipped(t, skips, today) && findOccurrenceCompletion(t, completions, today) === undefined,
+        (t) => t.someday !== true && t.paused !== true && (t.recurrence === 'none' || isDueOn(t, today)) && isSkipped(t, skips, today) && findOccurrenceCompletion(t, completions, today) === undefined,
       ),
     [tasks, today, completions, skips],
   );
@@ -126,8 +133,9 @@ export function MaisonScreen() {
   const { lingering, reaction, bubble } = actions;
 
   const todayList = tasks
-    .filter((t) => actionableIds.has(t.id) || lingering[t.id] !== undefined)
+    .filter((t) => t.someday !== true && (actionableIds.has(t.id) || lingering[t.id] !== undefined))
     .sort((x, y) => Number(isAnytimeTask(x)) - Number(isAnytimeTask(y)));
+  const somedayList = tasks.filter((t) => t.someday === true && (somedayIds.has(t.id) || lingering[t.id] !== undefined));
   const doneToday = useMemo(
     () => completedToday.filter((c) => lingering[c.taskId] !== c.id).sort((x, y) => y.completedAt.localeCompare(x.completedAt)),
     [completedToday, lingering],
@@ -162,14 +170,57 @@ export function MaisonScreen() {
     startLantern({ minutes, who: lanternWhoFor(turn), taskId: task.id, label: task.title }, isDesktop);
     focusTitleIfLost();
   };
+  const turnFor = (task: HouseholdTask) => claimedBy(task, today) ?? nextAssignee(task, completions);
   const onMenuWho = (task: HouseholdTask) => {
-    const turn = menu?.turn ?? nextAssignee(task, completions);
+    const turn = turnFor(task);
     closeMenu();
     window.setTimeout(() => setAsking({ task, turn }), SHEET_SWAP_MS);
   };
   const onMenuEdit = (task: HouseholdTask) => {
     closeMenu();
     window.setTimeout(() => setSheet({ mode: 'edit', task }), SHEET_SWAP_MS);
+  };
+
+  const offeredClaim = menu && tasks.find((task) => task.id === menu.task.id && actionableIds.has(task.id) && !isAnytimeTask(task));
+  const claimOwner = offeredClaim ? claimedBy(offeredClaim, today) : undefined;
+  const claimActions = offeredClaim ? (me === null ? ['a', 'b'] as const : [me]).map((who) => {
+    const release = claimOwner === who;
+    let label = claimOwner ? 'Je prends le relais' : 'Je m’en occupe';
+    if (me === null) label = `${names[who]} s’en occupe`;
+    if (release) label = me === null ? `Libérer la tâche (${names[who]})` : 'Libérer la tâche';
+    return {
+      label,
+      release,
+      run: () => {
+        if (!claimHomeTask(offeredClaim.id, who, !release)) return;
+        closeMenu();
+        toast.show({ message: release ? 'Tâche libérée' : `${names[who]} s’en occupe`, icon: 'check' });
+      },
+    };
+  }) : undefined;
+
+  const taskRow = (task: HouseholdTask) => {
+    const celebrating = lingering[task.id] !== undefined;
+    const claimed = claimedBy(task, today);
+    return (
+      <TaskRow
+        key={task.id}
+        task={task}
+        claimed={claimed}
+        turn={claimed ?? nextAssignee(task, celebrating ? completions.filter((c) => c.id !== lingering[task.id]) : completions)}
+        checked={celebrating}
+        celebrating={celebrating}
+        names={names}
+        mood={celebrating ? (task.effort === 3 ? 'proud' : 'happy') : 'idle'}
+        onToggle={(t, origin) => {
+          if (celebrating && isAnytimeTask(t)) actions.undoRun(lingering[t.id]!);
+          else actions.toggle(t, origin);
+        }}
+        onAskWho={(t) => setAsking({ task: t, turn: turnFor(t) })}
+        last={isAnytimeTask(task) ? lastGroceryRun(task, completions) : undefined}
+        onMenu={(t) => setMenu({ task: t, open: true, turn: turnFor(t) })}
+      />
+    );
   };
 
   // Humeur des compagnons perchés sur la feuille.
@@ -217,28 +268,7 @@ export function MaisonScreen() {
 
           {todayList.length > 0 ? (
             <ul className="task-list" aria-label="Tâches d’aujourd’hui">
-              {todayList.map((task) => {
-                const celebrating = lingering[task.id] !== undefined;
-                return (
-                  <TaskRow
-                    key={task.id}
-                    task={task}
-                    turn={nextAssignee(task, celebrating ? completions.filter((c) => c.id !== lingering[task.id]) : completions)}
-                    checked={celebrating}
-                    celebrating={celebrating}
-                    names={names}
-                    mood={celebrating ? (task.effort === 3 ? 'proud' : 'happy') : 'idle'}
-                    onToggle={(t, origin) => {
-                      // Décocher pendant l'envol : sans question (Courses : CE fait seulement).
-                      if (celebrating) return isAnytimeTask(t) ? actions.undoRun(lingering[t.id]!) : actions.toggle(t, origin);
-                      actions.toggle(t, origin);
-                    }}
-                    onAskWho={(t) => setAsking({ task: t, turn: nextAssignee(t, completions) })}
-                    last={isAnytimeTask(task) ? lastGroceryRun(task, completions) : undefined}
-                    onMenu={(t) => setMenu({ task: t, open: true, turn: nextAssignee(t, completions) })}
-                  />
-                );
-              })}
+              {todayList.map(taskRow)}
             </ul>
           ) : tasks.length === 0 ? (
             <EmptyState
@@ -281,6 +311,17 @@ export function MaisonScreen() {
           onEdit={(task) => setSheet({ mode: 'edit', task })}
         />
 
+        <div className="sheet-section maison-planning">
+          <div className="section-head">
+            <h2 className="section-title">Quand on aura le temps</h2>
+            <IconButton icon="plus" label="Ajouter une tâche sans urgence" variant="ghost" onClick={() => setSheet({ mode: 'create', someday: true })} />
+          </div>
+          {somedayList.length === 0 ? <p className="muted">Aucune tâche sans urgence.</p> : (
+            <ul className="task-list" aria-label="Tâches sans urgence">{somedayList.map(taskRow)}</ul>
+          )}
+          <Button variant="ghost" icon="repeat" onClick={() => setRoutinesOpen(true)}>Toutes les routines</Button>
+        </div>
+
         {/* La semaine en douceur (objectif, partage), puis les rituels qui en prennent soin.
             La pause se règle dans l'en-tête (lune) et les Réglages. */}
         <div className="sheet-section">
@@ -310,8 +351,12 @@ export function MaisonScreen() {
         onEdit={onMenuEdit}
         onLantern={onMenuLantern}
         lanternBusy={lanternBusy}
+        claimActions={claimActions}
         onWho={menu !== null && actionableIds.has(menu.task.id) && lingering[menu.task.id] === undefined ? onMenuWho : undefined}
       />
+      <RoutinesSheet open={routinesOpen} tasks={tasks} onClose={() => setRoutinesOpen(false)}
+        onEdit={(task) => setSheet({ mode: 'edit', task })}
+        onPause={(task) => updateHomeTask(task.id, { paused: task.paused !== true })} />
       <TaskSheet state={sheet} onClose={() => setSheet(null)} />
       <WhoDidSheet
         open={asking !== null}

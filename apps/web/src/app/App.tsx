@@ -62,6 +62,7 @@ import { LiveProvider } from '../presence/LiveContext';
 import { PartnerAvatar } from '../presence/avatar/PartnerAvatar';
 import { KikiPost } from '../features/rituals/letters/KikiPost';
 import { LetterWatcher } from '../features/rituals/letters/LetterWatcher';
+import { SootStage } from '../creatures/soot';
 
 function Screen({ module }: { module: ModuleId }) {
   if (module === 'budget') return <BudgetScreen />;
@@ -196,6 +197,8 @@ function Shell() {
           <Screen module={module} />
         </div>
       </main>
+
+      {module !== 'maison' && <SootStage key={module} screen={module} />}
 
       <div className="app-dock">
         <PartnerAvatar />

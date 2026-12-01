@@ -9,13 +9,13 @@
  */
 import {
   compareMonthKeys,
-  computeMonthSummary,
   endOfMonthProjection,
+  isTransferPaid,
   localDateKey,
   monthIncomeCents,
   monthKeyToLabel,
   recentGroceryPurchases,
-  roundEurosConsistent,
+  monthFlows,
 } from '@a2/core';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useShell } from '../../app/ShellContext';
@@ -24,6 +24,11 @@ import { Button, Companion, ConfirmDialog, EmptyState, Icon, clockTime, cx, euro
 import { assigneeName } from '../maison/taskText';
 import { purchaseLines } from './purchaseLines';
 import './history.css';
+
+function transferLabel(cents: number, labels: readonly [string, string, string]): string {
+  if (cents === 0) return labels[2];
+  return `${labels[cents < 0 ? 1 : 0]} ${euro(Math.abs(cents))}`;
+}
 
 /** « 1er » reste en minuscules dans les intitulés en capitales (« JEUDI 1er OCTOBRE »). */
 function withOrdinal(label: string): ReactNode {
@@ -66,9 +71,10 @@ function BudgetHistory() {
     <>
       <ul className="history-list">
         {months.map((m) => {
-          const s = computeMonthSummary(m);
-          const given = roundEurosConsistent(s.contributionACents, s.contributionBCents).totalCents;
-          const balance = appState ? endOfMonthProjection(appState.budget, m.monthKey) : s.remainingCents;
+          const flows = monthFlows(m);
+          const balance = appState ? endOfMonthProjection(appState.budget, m.monthKey) : flows.netCents;
+          const nameA = state?.settings.personA.name ?? m.personA.name;
+          const nameB = state?.settings.personB.name ?? m.personB.name;
           const selected = m.monthKey === state?.selectedMonth;
           return (
             <li key={m.monthKey}>
@@ -90,23 +96,37 @@ function BudgetHistory() {
                   <span className="history-stat">
                     <span className="history-stat__label">Revenus</span>
                     <span className="history-stat__value num">
-                      {m.personA.name} {euro(monthIncomeCents(m, 'A'))}
+                      {nameA} {euro(monthIncomeCents(m, 'A'))}
                       <br />
-                      {m.personB.name} {euro(monthIncomeCents(m, 'B'))}
+                      {nameB} {euro(monthIncomeCents(m, 'B'))}
                     </span>
                   </span>
                   <span className="history-stat">
-                    <span className="history-stat__label">Versé ensemble</span>
-                    <span className="history-stat__value amount">{euro(given)}</span>
-                  </span>
-                  <span className="history-stat">
                     <span className="history-stat__label">Dépenses</span>
-                    <span className="history-stat__value amount">{euro(s.expensesTotalCents)}</span>
+                    <span className="history-stat__value amount">{euro(flows.expensesTotalCents)}</span>
                   </span>
                   <span className={cx('history-stat', balance < 0 && 'is-deficit')}>
-                    <span className="history-stat__label">Compte en fin de mois</span>
+                    <span className="history-stat__label">Compte en fin de mois estimé</span>
                     <span className="history-stat__value amount">{balance < 0 ? euroMinus(-balance) : euro(balance)}</span>
                   </span>
+                </span>
+                <span className="history-month__transfers">
+                  {(['A', 'B'] as const).map((who) => {
+                    const transfer = flows.transfers[who];
+                    const recorded = isTransferPaid(m, who);
+                    const estimated = recorded && m.paid?.[`transfer${who}Cents`] === undefined;
+                    return (
+                      <span key={who} className="history-stat" data-testid={`history-transfer-${who.toLowerCase()}`}>
+                        <strong className="history-stat__person">{who === 'A' ? nameA : nameB}</strong>
+                        <span className="history-stat__value">{transferLabel(transfer.targetCents, ['Versement prévu', 'Remboursement prévu', 'Aucun virement prévu'])}</span>
+                        <span className="history-stat__value">
+                          {transferLabel(transfer.recordedCents, ['Versé', 'Reçu', recorded ? 'Net enregistré 0 €' : 'Aucun mouvement enregistré'])}
+                          {estimated && ' (estimé)'}
+                        </span>
+                        <strong className="history-stat__value">{transferLabel(transfer.remainingCents, ['Reste à verser', 'Reste à recevoir', recorded ? 'Réglé' : 'Rien à régler'])}</strong>
+                      </span>
+                    );
+                  })}
                 </span>
               </button>
             </li>

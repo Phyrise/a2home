@@ -6,7 +6,8 @@
  * apparaître dans Courses. Jeu hors AppState.
  */
 import { expect, test, type Page } from '@playwright/test';
-import { UI_KEY, openApp, trackErrors } from './helpers';
+import { PHONE, UI_KEY, goTo, openApp, trackErrors } from './helpers';
+import type { SootCanvas } from '../src/creatures/soot';
 import { sootActors, tapNoiraude, treats } from './soot';
 import { openDev } from './devPanel';
 
@@ -59,6 +60,18 @@ test('DEV → une égarée dans Courses (même calque, perchoir sûr)', async ({
   await openApp(page, 'budget');
   await devCall(page, 'Égarée dans Courses');
   await expect(stage(page, 'courses')).toHaveAttribute('data-stray', '1', { timeout: 6_000 });
+});
+
+test('dans le Budget, la Noiraude entière reste au-dessus du contenu pendant la pause', async ({ page }, testInfo) => {
+  await page.setViewportSize(PHONE);
+  await openApp(page, 'maison');
+  await page.getByRole('button', { name: 'Mettre la maison en pause', exact: true }).click();
+  await goTo(page, 'Budget');
+  await expect(page.locator('.app > .soot-stage[data-screen="budget"]')).toBeVisible();
+  await devCall(page, 'Une Noiraude');
+  await expect.poll(async () => (await sootActors(page)).some((a) => a.alpha > 0.6)).toBe(true);
+  expect(await stage(page).locator('canvas').evaluate((node) => (node as SootCanvas).noiraudes?.night)).toBe(false);
+  await page.screenshot({ path: testInfo.outputPath('noiraude-budget-390.png') });
 });
 
 /** Glisse un kompeitō du bocal jusqu'à (dx, dy) du bocal, puis le lâche. */

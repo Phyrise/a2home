@@ -15,7 +15,7 @@ import { assigneeName, recurrenceLabel, turnLabel } from './taskText';
 export type Names = { a: string; b: string };
 export type Origin = { x: number; y: number };
 
-export function TaskMeta({ task, turn, names, id, last }: { task: HouseholdTask; turn: TaskAssignee; names: Names; id?: string; last?: GroceryRun }) {
+export function TaskMeta({ task, turn, names, id, last, claimed }: { task: HouseholdTask; turn: TaskAssignee; names: Names; id?: string; last?: GroceryRun; claimed?: 'a' | 'b' }) {
   const rotating = task.rotation === true && (turn === 'a' || turn === 'b');
   return (
     <span className="task-row__meta" id={id}>
@@ -24,7 +24,7 @@ export function TaskMeta({ task, turn, names, id, last }: { task: HouseholdTask;
         ·
       </span>
       <span className="visually-hidden">, </span>
-      {rotating ? (
+      {claimed ? <span>{names[claimed]} s’en occupe</span> : rotating ? (
         <span className="task-row__turn">
           <Icon name="repeat" size={13} strokeWidth={1.8} />
           {turnLabel(names[turn])}
@@ -54,10 +54,12 @@ export function TaskRow({
   onAskWho,
   onMenu,
   last,
+  claimed,
 }: {
   task: HouseholdTask;
   /** V5.3 — tâche Courses : la dernière fois (repère discret à la place de « quand »). */
   last?: GroceryRun;
+  claimed?: 'a' | 'b';
   /** À qui revient cette occurrence (nextAssignee). */
   turn: TaskAssignee;
   checked: boolean;
@@ -100,7 +102,7 @@ export function TaskRow({
           <span id={`${uid}-title`} className="task-row__title">
             {task.title}
           </span>
-          <TaskMeta task={task} turn={turn} names={names} id={metaId} last={last} />
+          <TaskMeta task={task} turn={turn} names={names} id={metaId} last={last} claimed={claimed} />
         </span>
         <Companion who={turn} size={34} mood={mood} reactKey={celebrating ? 'go' : 'rest'} />
         <span className="task-row__more" aria-hidden="true">

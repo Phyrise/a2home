@@ -135,6 +135,16 @@
   opacity: 0;
 }
 
+.settings-person__edit .field__row {
+  align-items: center;
+}
+
+.settings-person__saved {
+  margin: 3px 0 0;
+  color: var(--moss-300);
+  font-size: 13px;
+}
+
 /* V4.2 — « Salaire habituel : 2 200 € » sur une seule ligne. */
 .settings-person__salary {
   flex-direction: row;

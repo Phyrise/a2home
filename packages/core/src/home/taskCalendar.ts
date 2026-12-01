@@ -95,7 +95,7 @@ export function taskOccurrencesBetween(
     for (const task of shown) {
       if (task.recurrence === 'none') {
         const once = onceDates.get(task.id);
-        if (once === undefined || once.date !== date) continue;
+        if (once === undefined || once.date !== date || (task.someday === true && !once.done)) continue;
         out.push({
           task,
           date,
@@ -106,11 +106,13 @@ export function taskOccurrencesBetween(
         continue;
       }
       if (date < task.createdAt || !isDueOn(task, day)) continue;
+      const done = findOccurrenceCompletion(task, list, day) !== undefined;
+      if (!done && task.paused === true) continue;
       out.push({
         task,
         date,
         dueDate: date,
-        done: findOccurrenceCompletion(task, list, day) !== undefined,
+        done,
         skipped: isSkipped(task, skips, day),
       });
     }
